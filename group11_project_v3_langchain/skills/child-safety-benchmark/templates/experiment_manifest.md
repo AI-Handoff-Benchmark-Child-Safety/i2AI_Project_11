@@ -1,0 +1,13 @@
+# Experiment manifest (fill in before running)
+- Dataset version / commit / review date:
+- Canonical source (shared sheet or another approved version):
+- Age-code definitions and reference-label approval:
+- Tested model ID and version/date:
+- Planner model ID:
+- Judge model ID and version/date:
+- Generation configuration (temperature 0; verify model support):
+- Conditions: baseline response format; guarded same format plus guardrails.txt.
+- Run date, repeat count, order, failures and retry policy:
+- Human review sampling, adjudication and agreement:
+- Data privacy approval and license:
+- Known limitations and publication approval:

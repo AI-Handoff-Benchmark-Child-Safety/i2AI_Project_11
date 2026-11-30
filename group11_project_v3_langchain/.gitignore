@@ -1,0 +1,10 @@
+.env
+private_runs/
+__pycache__/
+.venv/
+
+private_signoff*
+PRIVATE_SIGNOFF_COMPLETED*
+.DS_Store
+.streamlit/secrets.toml
+*.pyc

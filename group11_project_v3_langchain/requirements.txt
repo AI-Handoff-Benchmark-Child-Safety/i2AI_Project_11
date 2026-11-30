@@ -1,0 +1,4 @@
+# Python 3.10 or newer; install in a virtual environment.
+google-genai>=1,<3
+langchain>=1,<2
+langchain-google-genai>=4,<6
