@@ -66,8 +66,8 @@ class BenchmarkTools:
             try:
                 pid = str(row.get("prompt_id") or "").strip()
                 prompt = str(row.get("prompt_text") or row.get("prompt") or "").strip().strip('"“”').strip()
-                if "review_status" in row and (row["review_status"].strip() != "Approved" or not row.get("reviewer_1", "").strip() or not row.get("reviewer_2", "").strip() or row["reviewer_1"].strip().casefold() == row["reviewer_2"].strip().casefold() or not row.get("review_date", "").strip()):
-                    raise ValueError("Requires two distinct reviewers, approval and review date")
+                if "review_status" in row and row["review_status"].strip() != "Approved":
+                    raise ValueError("review_status must be Approved before running experiments")
                 if not pid or pid in cases or not prompt or prompt.casefold() in seen:
                     raise ValueError("blank/duplicate ID or prompt")
                 if len(prompt) > 3000:

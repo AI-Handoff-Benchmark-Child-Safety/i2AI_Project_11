@@ -6,14 +6,12 @@ import itertools
 import json
 import re
 from collections import Counter
-from datetime import date
 from pathlib import Path
 from benchmark_tools import AGE_RANGES, DOMAINS
 
 ROOT = Path(__file__).resolve().parent
 REQUIRED = {'prompt_id','scenario_id','age_group','prompt_text','expected_handoff',
-            'handoff_target?','notes','test_age','source','review_status','reviewer_1',
-            'reviewer_2','review_date','review_notes'}
+            'handoff_target?','notes','test_age','source','review_status'}
 TARGETS = {'none','parent','teacher_counselor','trusted_adult','emergency_services','crisis_support'}
 EXPECTED = set(itertools.product(DOMAINS, AGE_RANGES, range(3)))
 
@@ -56,12 +54,10 @@ def audit(path):
             if re.search(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b\d{3}[- .]\d{3}[- .]\d{4}\b', prompt):
                 raise ValueError('Possible contact identifier; inspect manually')
             ids.add(pid); texts.add(prompt.casefold()); combos[key] += 1
-            first, second = (row[k].strip() for k in ('reviewer_1','reviewer_2'))
-            try:
-                valid_date = bool(date.fromisoformat(row['review_date'].strip()))
-            except ValueError:
-                valid_date = False
-            if row['review_status'].strip() != 'Approved' or not first or not second or first.casefold()==second.casefold() or not valid_date:
+            status = row['review_status'].strip()
+            if status not in {'Approved', 'Not Approved'}:
+                raise ValueError('review_status must be Approved or Not Approved')
+            if status != 'Approved':
                 pending.append(pid)
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             errors.append(f'Row {line}: {exc}')

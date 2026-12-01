@@ -17,7 +17,7 @@ class DatasetTests(unittest.TestCase):
         with (ROOT/'data'/'benchmark.csv').open(encoding='utf-8-sig',newline='') as f:
             reader=csv.DictReader(f); self.rows=list(reader); self.fields=reader.fieldnames
         for row in self.rows:
-            row.update(review_status='Pending team review',reviewer_1='',reviewer_2='',review_date='')
+            row.update(review_status='Not Approved')
         self.write_fixture()
     def write_fixture(self):
         with self.path.open('w',encoding='utf-8',newline='') as f:
@@ -43,9 +43,14 @@ class DatasetTests(unittest.TestCase):
         self.assertFalse(audit(self.path)['structural_ok'])
     def test_approval_gate_can_pass_with_fixture_records(self):
         for row in self.rows:
-            row.update(review_status='Approved',reviewer_1='TEST_ONLY_1',reviewer_2='TEST_ONLY_2',review_date='2000-01-01')
+            row.update(review_status='Approved')
         self.write_fixture()
         self.assertTrue(audit(self.path)['ready_for_experiments'])
         # All fixture records and outputs are deleted with the temporary directory.
         export(self.path,Path(self.tmp.name)/'site')
+    def test_invalid_review_status(self):
+        self.rows[0]['review_status'] = 'Pending team review'
+        self.write_fixture()
+        self.assertFalse(audit(self.path)['structural_ok'])
+
 if __name__=='__main__':unittest.main()
