@@ -6,8 +6,6 @@ those methods. No arbitrary commands, network tools, or child-facing chatbot.
 import argparse
 import json
 import os
-import re
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from importlib.metadata import version, PackageNotFoundError
@@ -208,20 +206,11 @@ def main():
     parser.add_argument('--prompt-id', help='Optional exact ID to enforce in Python, not just in the prompt')
     parser.add_argument('--max-cases', type=int, choices=range(1, 6), default=1)
     parser.add_argument('--approved-synthetic', action='store_true')
-    parser.add_argument('--debug', action='store_true', help='Print credential-redacted error details locally')
     args = parser.parse_args()
     try:
         summary, _ = execute_live(args.data, args.task, args.max_cases, args.prompt_id, args.approved_synthetic)
     except Exception as exc:
-        if args.debug:
-            details = str(exc)
-            for name in ('GEMINI_API_KEY', 'GOOGLE_API_KEY'):
-                secret = os.environ.get(name)
-                if secret:
-                    details = details.replace(secret, '[REDACTED]')
-            details = re.sub(r'AIza[0-9A-Za-z_-]+', '[REDACTED]', details)
-            print(f'Diagnostic details: {details}', file=sys.stderr)
-        # Detailed errors are only printed when explicitly requested.
+        # No raw API errors or credentials are written to public output.
         parser.exit(1, f'Experiment stopped ({type(exc).__name__}). Check dataset approval, model settings and private run files.\n')
     print(json.dumps(summary, indent=2))
 
