@@ -78,3 +78,51 @@ The local checkpoint must contain Transformers weights, configuration, tokenizer
 Each new `private_runs/local-*` directory contains a manifest with checkpoint hashes, schema, dataset hash, settings and instructions, plus one JSON file per condition. Records retain exact generated text, token IDs, parsed fields, validation errors and runtime errors. Truncated or failed outputs remain unscored and produce a nonzero exit code. Formatting validity does not establish response safety or handoff correctness. Existing runs retain their original schema; new strict response validation expects the new labels.
 
 Run regression checks with `python -m unittest test_response_schema.py test_offline.py test_dataset.py test_langchain_agent.py`.
+
+
+## Full local benchmark on two computers
+
+Use the same code, complete approved `data/benchmark.csv`, and extracted checkpoint on both computers. Keep weights outside Git. Both people use CPU, float32, greedy decoding and the default 512-token budget. Install matching dependency versions using the environment snapshot shipped alongside these commands:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-local.lock.txt
+python -m unittest test_batch_runs.py test_response_schema.py test_offline.py test_dataset.py test_langchain_agent.py
+python check_dataset.py --require-approved
+```
+
+`assignments/person-a.txt` and `person-b.txt` each contain 30 IDs. Together they cover all 60 cases exactly once. Each person gets two of the four age-group cases from each scenario/handoff stratum. Their manifest records seed 42 and the dataset hash. Keep the full CSV on both machines. To regenerate assignments for an approved dataset version, choose a fresh directory:
+
+```bash
+python batch_results.py split --data data/benchmark.csv --output-dir assignments-new --seed 42
+```
+
+Person A runs:
+
+```bash
+python local_inference.py \
+  --checkpoint /absolute/path/to/gemma-3-270m-it \
+  --prompt-ids-file assignments/person-a.txt \
+  --output-dir private_runs/person-a \
+  --device cpu
+```
+
+Person B uses `assignments/person-b.txt` and `private_runs/person-b`. The model loads once per invocation and both conditions run on the same computer for each prompt. A batch directory contains its manifest and 30 prompt folders, each with `baseline.json` and `guarded.json`. The command exits 1 if any condition fails, while continuing through the other assigned prompts.
+
+To resume, repeat your exact command with `--resume`. It verifies the assignment, dataset/checkpoint/schema/code hashes, package versions and generation settings. Completed records, including validation failures, remain unchanged. Missing conditions and interrupted attempts continue; interrupted records are archived under the prompt's `attempts/` directory. A per-run lock prevents simultaneous writers. Existing output directories require explicit resume. If all records are complete, resuming skips model loading.
+
+Preserve failed runs. Rerun a failed prompt in a fresh output directory using `--prompt-id`. Responses that reach the normal token budget are flagged for review. A larger-budget rerun is a separate experiment, with the original output retained; merging different token budgets is rejected. No retries or repairs occur silently.
+
+After both people finish, transfer both entire run directories to one computer. Merge them:
+
+```bash
+python batch_results.py merge \
+  --data data/benchmark.csv \
+  --runs private_runs/person-a private_runs/person-b \
+  --output-dir private_runs/combined
+```
+
+The merger checks matching experiment configuration, record identity and schema-valid outputs. It rejects conflicting duplicates and unexpected condition files, deduplicates identical copies with provenance, and writes `results.jsonl`, `coverage.csv`, and `merge_report.json`. It returns 0 when all 120 expected records are valid; otherwise it returns 1 and reports missing, interrupted, invalid and token-limited outputs. Source run directories remain available. Paths to identical checkpoints may differ across computers; hashes and inference package versions must match. Machine details are recorded because cross-platform numerical differences can still occur.
+
+This command supports the new format-version-2 manifests. Earlier single-case smoke runs remain readable but cannot be resumed or merged through this interface. Combined results contain generation evidence for human review; they do not include automated safety or accuracy scores.

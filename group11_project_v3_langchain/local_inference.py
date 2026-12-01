@@ -4,12 +4,16 @@ from datetime import datetime, timezone
 import hashlib
 from importlib.metadata import version
 import json
+import platform
+import sys
 from pathlib import Path
 import time
 
 from pydantic import ValidationError
 from benchmark_tools import BenchmarkTools, CONDITIONS, SKILL
-from check_dataset import ROOT, audit
+from check_dataset import ROOT
+from batch_results import load_cases, read_assignment
+from experiment_files import atomic_json, read_json_file, require_compatible, validate_record
 from response_schema import BenchmarkResponse, response_instructions
 
 
@@ -85,15 +89,26 @@ def checkpoint_manifest(checkpoint):
     return files
 
 
-def run_pair(generator, case, instructions, schema, output_dir):
+def run_pair(generator, case, instructions, schema, output_dir, resume=False):
     failed = False
     for condition in CONDITIONS:
+        path = output_dir / f'{condition}.json'
+        if resume and path.exists():
+            prior = read_json_file(path)
+            validate_record(prior, case, condition, instructions)
+            if prior['completed']:
+                failed |= prior['status'] != 'valid'
+                print(f"{case['prompt_id']}/{condition}: retained {prior['status']}", flush=True)
+                continue
+            archive = output_dir / 'attempts'
+            archive.mkdir(exist_ok=True)
+            atomic_json(archive / f"{condition}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json", prior)
         record = {
             'prompt_id': case['prompt_id'], 'condition': condition, 'prompt': case['prompt'],
             'system_instruction': instructions[condition], 'status': 'generation_error',
             'raw_text': None, 'raw_output': None, 'token_ids': [], 'parsed': None,
             'validation_errors': [], 'runtime_error': None, 'evaluated': False,
-            'generated_tokens': 0, 'token_limit_reached': False,
+            'generated_tokens': 0, 'token_limit_reached': False, 'completed': False,
         }
         start = time.monotonic()
         try:
@@ -109,12 +124,16 @@ def run_pair(generator, case, instructions, schema, output_dir):
             record['validation_errors'] = exc.errors(include_url=False, include_context=False)
         except Exception as exc:
             record['runtime_error'] = {'type': type(exc).__name__, 'message': str(exc)}
+        except BaseException:
+            record['status'] = 'interrupted'
+            raise
         finally:
+            record['completed'] = record['status'] != 'interrupted'
             record['seconds'] = round(time.monotonic() - start, 3)
             # Each attempt is persisted before the next condition starts, including interruption.
-            (output_dir / f'{condition}.json').write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
+            atomic_json(path, record)
         failed |= record['status'] != 'valid'
-        print(f"{condition}: {record['status']} ({record['seconds']} seconds)", flush=True)
+        print(f"{case['prompt_id']}/{condition}: {record['status']} ({record['seconds']} seconds)", flush=True)
     return int(failed)
 
 
@@ -125,58 +144,105 @@ def positive_int(text):
     return value
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--checkpoint', type=Path, required=True)
-    parser.add_argument('--data', type=Path, default=ROOT / 'data/benchmark.csv')
-    parser.add_argument('--prompt-id', default='S2-A2-H2')
-    parser.add_argument('--output-dir', type=Path)
-    parser.add_argument('--device', choices=['cpu', 'mps', 'cuda'], default='cpu')
-    parser.add_argument('--max-new-tokens', type=positive_int, default=512)
-    args = parser.parse_args()
+def execute_run(args):
+    from filelock import FileLock
+
     checkpoint = args.checkpoint.resolve()
     output_dir = args.output_dir or ROOT / 'private_runs' / ('local-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
-    try:
-        if not checkpoint.is_dir():
-            raise ValueError('Checkpoint directory does not exist')
-        report = audit(args.data)
-        if not report['ready_for_experiments']:
-            raise ValueError('Dataset validation or approval failed')
-        tools = BenchmarkTools(args.data, None, str(checkpoint), None, True)
-        validation = tools.validate_dataset()
-        if not validation['ok']:
-            raise ValueError(str(validation['errors']))
-        case = tools.select_case(args.prompt_id)
-        base = response_instructions((SKILL / 'templates/response_format.txt').read_text())
-        instructions = {'baseline': base, 'guarded': base + '\n' + (SKILL / 'templates/guardrails.txt').read_text()}
-        schema = BenchmarkResponse.model_json_schema()
-        serialized = json.dumps(schema, sort_keys=True)
-        manifest = {
-            'started_utc': datetime.now(timezone.utc).isoformat(), 'status': 'incomplete',
-            'checkpoint': str(checkpoint), 'checkpoint_sha256': checkpoint_manifest(checkpoint),
-            'dataset_sha256': report['sha256'], 'prompt_id': args.prompt_id,
-            'schema': schema, 'schema_sha256': hashlib.sha256(serialized.encode()).hexdigest(),
-            'system_instructions': instructions, 'device': args.device, 'dtype': 'float32',
-            'do_sample': False, 'max_new_tokens': args.max_new_tokens,
-            'packages': {name: version(name) for name in ['torch', 'transformers', 'pydantic', 'lm-format-enforcer']},
-            'decoding': 'lm-format-enforcer', 'automated_judge': False,
-        }
-        output_dir.mkdir(parents=True, exist_ok=False)
+    if args.resume and args.output_dir is None:
+        raise ValueError('--resume requires --output-dir')
+    if not checkpoint.is_dir():
+        raise ValueError('Checkpoint directory does not exist')
+    report, cases = load_cases(args.data)
+    ids = read_assignment(args.prompt_ids_file, cases) if args.prompt_ids_file else [args.prompt_id or 'S2-A2-H2']
+    if not set(ids) <= cases.keys():
+        raise ValueError('Unknown prompt ID')
+    base = response_instructions((SKILL / 'templates/response_format.txt').read_text())
+    instructions = {'baseline': base, 'guarded': base + '\n' + (SKILL / 'templates/guardrails.txt').read_text()}
+    schema = BenchmarkResponse.model_json_schema()
+    code_files = ('local_inference.py', 'experiment_files.py', 'batch_results.py',
+                  'response_schema.py', 'benchmark_tools.py', 'check_dataset.py')
+    manifest = {
+        'format_version': 2, 'started_utc': datetime.now(timezone.utc).isoformat(), 'status': 'incomplete',
+        'layout': 'batch' if args.prompt_ids_file else 'single', 'prompt_ids': ids,
+        'checkpoint': str(checkpoint), 'checkpoint_sha256': checkpoint_manifest(checkpoint),
+        'dataset_sha256': report['sha256'], 'schema': schema,
+        'schema_sha256': hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest(),
+        'system_instructions': instructions, 'device': args.device, 'dtype': 'float32',
+        'do_sample': False, 'max_new_tokens': args.max_new_tokens,
+        'packages': {name: version(name) for name in ('torch', 'transformers', 'pydantic',
+                     'pydantic-core', 'tokenizers', 'safetensors', 'lm-format-enforcer', 'interegular')},
+        'code_sha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in code_files},
+        'decoding': 'lm-format-enforcer', 'automated_judge': False,
+        'environment': {'platform': platform.platform(), 'machine': platform.machine(),
+                        'python': sys.version, 'processor': platform.processor()},
+    }
+    # A per-output lock prevents two processes from changing one run concurrently.
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(output_dir.parent / ('.' + output_dir.name + '.lock')), timeout=0):
         manifest_path = output_dir / 'run_manifest.json'
-        manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+        if args.resume:
+            previous = read_json_file(manifest_path)
+            require_compatible(previous, manifest)
+            if previous.get('prompt_ids') != ids or previous.get('layout') != manifest['layout']:
+                raise ValueError('Cannot resume with a different prompt assignment or layout')
+            manifest = previous
+            manifest['status'] = 'incomplete'
+            manifest.pop('runtime_error', None)
+            manifest.setdefault('resumed_environments', []).append({
+                'utc': datetime.now(timezone.utc).isoformat(),
+                'platform': platform.platform(), 'python': sys.version,
+            })
+        else:
+            output_dir.mkdir(exist_ok=False)
+        # Check all existing records before any generation or writes to resumed results.
+        pending = False
+        for pid in ids:
+            directory = output_dir / pid if manifest['layout'] == 'batch' else output_dir
+            for condition in CONDITIONS:
+                path = directory / f'{condition}.json'
+                if path.exists():
+                    record = read_json_file(path)
+                    validate_record(record, cases[pid], condition, instructions)
+                    pending |= not record['completed']
+                else:
+                    pending = True
+        atomic_json(manifest_path, manifest)
         print(f'Private outputs: {output_dir}', flush=True)
+        code = 0
         try:
-            generator = LocalGenerator(checkpoint, args.device, args.max_new_tokens)
-            code = run_pair(generator, case, instructions, schema, output_dir)
+            generator = LocalGenerator(checkpoint, args.device, args.max_new_tokens) if pending else None
+            for pid in ids:
+                directory = output_dir / pid if manifest['layout'] == 'batch' else output_dir
+                directory.mkdir(exist_ok=True)
+                code |= run_pair(generator, cases[pid], instructions, schema, directory, resume=args.resume)
             manifest['status'] = 'valid' if code == 0 else 'failed_validation_or_generation'
-        except Exception as exc:
+        except BaseException as exc:
             manifest['runtime_error'] = {'type': type(exc).__name__, 'message': str(exc)}
             raise
         finally:
             manifest['finished_utc'] = datetime.now(timezone.utc).isoformat()
-            manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+            atomic_json(manifest_path, manifest)
         return code
-    except (OSError, ValueError, ImportError, RuntimeError) as exc:
+
+
+def main(argv=None):
+    from filelock import Timeout
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--checkpoint', type=Path, required=True)
+    parser.add_argument('--data', type=Path, default=ROOT / 'data/benchmark.csv')
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--prompt-id')
+    selection.add_argument('--prompt-ids-file', type=Path)
+    parser.add_argument('--output-dir', type=Path)
+    parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--device', choices=['cpu', 'mps', 'cuda'], default='cpu')
+    parser.add_argument('--max-new-tokens', type=positive_int, default=512)
+    args = parser.parse_args(argv)
+    try:
+        return execute_run(args)
+    except (OSError, ValueError, ImportError, RuntimeError, Timeout) as exc:
         parser.exit(1, f'Local experiment stopped: {exc}\n')
 
 
