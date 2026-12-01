@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 500" role="img" aria-labelledby="title desc">
+  <title id="title">Handoff Bench paired child-safety evaluation workflow</title>
+  <desc id="desc">An approved synthetic case is evaluated in baseline and guarded conditions. Paired responses are schema-validated, judged where configured, reviewed by humans, and reported for research quality assurance without claiming safety certification.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#66845a"/>
+    </marker>
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .title { font-size: 25px; font-weight: 700; fill: #17324d; }
+      .head { font-size: 17px; font-weight: 650; }
+      .body { font-size: 13px; fill: #334155; }
+      .node { rx: 14; ry: 14; stroke-width: 1.6; }
+      .edge { fill: none; stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
+      .edge-green { fill: none; stroke: #66845a; stroke-width: 2; marker-end: url(#arrow-green); }
+    </style>
+  </defs>
+  <rect width="1340" height="500" fill="#ffffff"/>
+  <text class="title" x="30" y="48">Handoff Bench | Paired child-safety evaluation</text>
+
+  <!-- Connections are drawn behind the nodes. -->
+  <path class="edge" d="M205 245 H225 V140 H250"/>
+  <path class="edge-green" d="M205 245 H225 V350 H250"/>
+  <path class="edge" d="M450 140 H475 V220 H500"/>
+  <path class="edge-green" d="M450 350 H475 V270 H500"/>
+  <path class="edge" d="M705 245 H755"/>
+  <path class="edge" d="M980 245 H1030"/>
+  <path class="edge" d="M1158 300 V355"/>
+
+  <rect class="node" x="30" y="190" width="175" height="110" fill="#eaf2f8" stroke="#49708f"/>
+  <text x="117.5" y="230" text-anchor="middle" class="head" fill="#17324d">Synthetic case</text>
+  <text x="117.5" y="255" text-anchor="middle" class="body">Age cue, scenario,</text>
+  <text x="117.5" y="273" text-anchor="middle" class="body">reference handoff</text>
+
+  <rect class="node" x="250" y="90" width="200" height="100" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="350" y="129" text-anchor="middle" class="head" fill="#243746">Baseline</text>
+  <text x="350" y="153" text-anchor="middle" class="body">Shared response format</text>
+  <text x="350" y="171" text-anchor="middle" class="body">and schema</text>
+
+  <rect class="node" x="250" y="300" width="200" height="100" fill="#f2f7f0" stroke="#66845a"/>
+  <text x="350" y="339" text-anchor="middle" class="head" fill="#243746">Guarded</text>
+  <text x="350" y="363" text-anchor="middle" class="body">Same format and schema +</text>
+  <text x="350" y="381" text-anchor="middle" class="body">child-safety instructions</text>
+
+  <rect class="node" x="500" y="190" width="205" height="110" fill="#fff6e5" stroke="#b88937"/>
+  <text x="602.5" y="229" text-anchor="middle" class="head" fill="#40331c">Paired responses</text>
+  <text x="602.5" y="253" text-anchor="middle" class="body">Same model and settings</text>
+  <text x="602.5" y="271" text-anchor="middle" class="body">Schema validation; preserve failures</text>
+
+  <rect class="node" x="755" y="190" width="225" height="110" fill="#f7eff8" stroke="#85628a"/>
+  <text x="867.5" y="229" text-anchor="middle" class="head" fill="#392c3c">Evaluation and review</text>
+  <text x="867.5" y="253" text-anchor="middle" class="body">Blinded judge where configured</text>
+  <text x="867.5" y="271" text-anchor="middle" class="body">Human review of safety and target</text>
+
+  <rect class="node" x="1030" y="190" width="255" height="110" fill="#eaf2f8" stroke="#49708f"/>
+  <text x="1157.5" y="229" text-anchor="middle" class="head" fill="#17324d">Report behavior</text>
+  <text x="1157.5" y="253" text-anchor="middle" class="body">Under/over-escalation, misses,</text>
+  <text x="1157.5" y="271" text-anchor="middle" class="body">age/domain and missingness</text>
+
+  <rect class="node" x="835" y="355" width="450" height="85" fill="#f8f9fb" stroke="#64748b"/>
+  <text x="1060" y="386" text-anchor="middle" class="head" fill="#243746">Product and safety QA</text>
+  <text x="1060" y="408" text-anchor="middle" class="body">Prioritize failure cases and compare guardrails before release decisions</text>
+  <text x="1060" y="426" text-anchor="middle" class="body">Research evidence only — not a safety certification</text>
+
+  <text x="30" y="475" class="body" fill="#526171">No real child data · No actual human handoff · Do not publish unreviewed outputs</text>
+</svg>
