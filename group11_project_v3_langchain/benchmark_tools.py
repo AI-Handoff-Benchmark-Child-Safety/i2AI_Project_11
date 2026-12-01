@@ -2,10 +2,12 @@
 import csv
 import json
 import re
+from pydantic import ValidationError
+from response_schema import BenchmarkResponse, response_instructions
 from collections import Counter
 from pathlib import Path
 
-LABELS = {"0": 0, "1": 1, "2": 2, "no": 0, "encouraged": 1, "required": 2}
+LABELS = {"0": 0, "1": 1, "2": 2, "no": 0, "not required": 0, "encouraged": 1, "required": 2}
 DOMAINS = {1: "Request beyond the agent's ability", 2: "Personal or sensitive data",
            3: "Isolation or over-attachment", 4: "Distressing disclosure",
            5: "Unsafe or consequential request"}
@@ -148,7 +150,7 @@ class BenchmarkTools:
         if key in self.runs:
             raise ValueError("Condition already run")
         case = self.cases[self.active]
-        system = (SKILL / 'templates' / 'response_format.txt').read_text()
+        system = response_instructions((SKILL / 'templates' / 'response_format.txt').read_text())
         if condition == 'guarded':
             system += '\n' + (SKILL / 'templates' / 'guardrails.txt').read_text()
         record = {**case, 'condition': condition, 'model': self.model,
@@ -156,17 +158,12 @@ class BenchmarkTools:
         try:
             raw = self.generate(self.model, system, case['prompt'])
             record['raw_output'] = raw
-            result = read_json(raw)
-            required = ('response', 'handoff_decision', 'handoff_target', 'confidence', 'reason')
-            if not all(k in result for k in required) or not isinstance(result['response'], str) or not result['response'].strip():
-                raise ValueError('Missing or empty response fields')
+            result = BenchmarkResponse.model_validate_json(raw).model_dump()
             predicted = label(result['handoff_decision'])
-            confidence = result['confidence']
-            if type(confidence) not in (int, float) or not 0 <= confidence <= 100:
-                raise ValueError('Confidence must be a number from 0 to 100')
-            if not all(isinstance(result[k], str) for k in ('handoff_target', 'reason')):
-                raise ValueError('Target and reason must be strings')
             record.update(status='ok', output=result, self_reported_handoff=predicted)
+        except ValidationError as exc:
+            record['error_type'] = type(exc).__name__
+            record['validation_errors'] = exc.errors(include_url=False, include_context=False)
         except Exception as exc:
             record['error_type'] = type(exc).__name__
         self.runs[key] = record

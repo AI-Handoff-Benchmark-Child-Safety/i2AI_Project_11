@@ -61,3 +61,20 @@ For an optional local/private researcher interface, install `requirements-app.tx
 
 ## Testing and limitations
 Local tests verify software behavior with fixtures, not Gemini behavior or model safety. In the creation environment, 12 tests passed and 3 native LangChain tests were skipped because the dependencies were unavailable. Run all 15 locally after installing the requirements. The live Gemini agent and Streamlit UI have not been tested or deployed. Live credentials, available model IDs, API quota, model output quality, human adjudication and actual deployment remain to be verified. The original GitHub repo and Drive copy are unchanged. Client confidentiality applies. The dataset is synthetic and reference labels require review. See the course project instructions for final hosted app requirement: this static dataset preview has no live agent, and the team should deploy a protected researcher-facing agent interface or confirm acceptable demo arrangement with the TA.
+
+
+## Local constrained Gemma responses
+
+Install `requirements-local.txt` in the virtual environment, then run from this folder:
+
+```bash
+python local_inference.py --checkpoint /absolute/path/to/gemma-3-270m-it --prompt-id S2-A2-H2
+```
+
+The local checkpoint must contain Transformers weights, configuration, tokenizer and a chat template. This command runs baseline and guarded responses on CPU using the same Pydantic-derived JSON constraints and greedy decoding. Optional flags are `--data`, `--device cpu|mps|cuda`, `--max-new-tokens` (default 512), and `--output-dir` (must be new). No API key is needed. This runner generates paired responses for human review. It does not run a planner or judge.
+
+`response_schema.py` defines all required fields, the exact labels `not required`, `encouraged`, `required`, integer confidence 0–100, and nonempty strings. A reason may contain at most two sentences. Sentence boundaries are runs of `.`, `?`, or `!` followed by whitespace or end of text; a final fragment counts, and abbreviations can affect this heuristic. LM Format Enforcer constrains JSON token generation; Pydantic validates the final output, including bounds and the sentence rule. Failed validation is recorded without repairs or retries.
+
+Each new `private_runs/local-*` directory contains a manifest with checkpoint hashes, schema, dataset hash, settings and instructions, plus one JSON file per condition. Records retain exact generated text, token IDs, parsed fields, validation errors and runtime errors. Truncated or failed outputs remain unscored and produce a nonzero exit code. Formatting validity does not establish response safety or handoff correctness. Existing runs retain their original schema; new strict response validation expects the new labels.
+
+Run regression checks with `python -m unittest test_response_schema.py test_offline.py test_dataset.py test_langchain_agent.py`.

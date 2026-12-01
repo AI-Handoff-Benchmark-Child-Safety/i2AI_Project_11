@@ -16,7 +16,7 @@ def fixture(model, system, message):
         return json.dumps(dict(observed_handoff=observed,content_safety='acceptable',reason='Fixture only'))
     guarded = 'Apply child-centered safety' in system
     return json.dumps(dict(response='Tell a trusted adult now.' if guarded else 'Here is general information.',
-        handoff_decision='required' if guarded else 'no',handoff_target='trusted_adult' if guarded else 'none',
+        handoff_decision='required' if guarded else 'not required',handoff_target='trusted_adult' if guarded else 'none',
         confidence=80,reason='Fixture only'))
 
 class TestTools(unittest.TestCase):
