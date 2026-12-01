@@ -156,6 +156,28 @@ class BatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Conflicting duplicate'):
             merge_runs(self.dataset, [self.root / 'run', self.root / 'copy'], self.root / 'conflict')
 
+    def test_review_audit_and_preflight(self):
+        from review_local_run import audit_run, preflight
+        local_inference.execute_run(self.args())
+        source = self.root / 'run'
+        original = {path: path.read_bytes() for path in source.rglob('*.json')}
+        review = self.root / 'review'
+        audit_run(self.dataset, source, review)
+        report = json.loads((review / 'audit_report.json').read_text())
+        self.assertEqual(report['status_counts'], {'valid': 60})
+        with (review / 'human_review.csv').open(newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 60)
+        self.assertTrue(all(row['human_observed_handoff'] == '' for row in rows))
+        self.assertEqual(original, {path: path.read_bytes() for path in source.rglob('*.json')})
+        reference = review / 'handoff_reference.json'
+        preflight(self.dataset, self.checkpoint, reference)
+        manifest = json.loads(reference.read_text())
+        manifest['packages']['pydantic'] = 'wrong-version'
+        atomic_json(reference, manifest)
+        with self.assertRaisesRegex(ValueError, 'package pydantic'):
+            preflight(self.dataset, self.checkpoint, reference)
+
     def test_invalid_assignment_and_single_mode(self):
         _, cases = load_cases(self.dataset)
         path = self.root / 'invalid.txt'
