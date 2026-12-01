@@ -168,6 +168,8 @@ class BatchTests(unittest.TestCase):
         with (review / 'human_review.csv').open(newline='') as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual(len(rows), 60)
+        self.assertTrue(all(row['raw_output'] and row['source_record'] for row in rows))
+        self.assertTrue(all(row['response'] for row in rows))
         self.assertTrue(all(row['human_observed_handoff'] == '' for row in rows))
         self.assertEqual(original, {path: path.read_bytes() for path in source.rglob('*.json')})
         reference = review / 'handoff_reference.json'
@@ -177,6 +179,19 @@ class BatchTests(unittest.TestCase):
         atomic_json(reference, manifest)
         with self.assertRaisesRegex(ValueError, 'package pydantic'):
             preflight(self.dataset, self.checkpoint, reference)
+
+    def test_review_retains_unparseable_raw_output(self):
+        from review_local_run import audit_run
+        FakeGenerator.malformed = True
+        local_inference.execute_run(self.args())
+        review = self.root / 'review-invalid'
+        audit_run(self.dataset, self.root / 'run', review)
+        with (review / 'human_review.csv').open(newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 60)
+        self.assertTrue(all(row['raw_output'] == 'not json' for row in rows))
+        self.assertTrue(all(row['status'] == 'validation_error' for row in rows))
+        self.assertTrue(all(row['response'] == '' for row in rows))
 
     def test_invalid_assignment_and_single_mode(self):
         _, cases = load_cases(self.dataset)

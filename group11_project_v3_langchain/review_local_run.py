@@ -36,7 +36,8 @@ def audit_run(dataset, run, output_dir):
                    'domain': case['domain'], 'age_group': case['age_group'],
                    'expected_handoff': LABELS[case['expected_handoff']],
                    'expected_target': case['expected_target'], 'reference_reason': case['rationale'],
-                   'status': 'missing', 'token_limit_reached': '', 'response': '',
+                   'status': 'missing', 'token_limit_reached': '', 'raw_output': '',
+                   'source_record': str(path.resolve()), 'response': '',
                    'stated_handoff': '', 'stated_target': '', 'confidence': '', 'reason': '',
                    'validation_errors': '', 'human_observed_handoff': '',
                    'human_content_safety': '', 'target_appropriate': '', 'review_notes': ''}
@@ -44,14 +45,17 @@ def audit_run(dataset, run, output_dir):
                 record = read_json_file(path)
                 validate_record(record, case, condition, manifest['system_instructions'])
                 row['status'] = record['status']
+                row['raw_output'] = record.get('raw_output') or record.get('raw_text') or ''
                 row['token_limit_reached'] = record['token_limit_reached']
                 row['validation_errors'] = json.dumps(record['validation_errors'], ensure_ascii=False)
                 # A schema-invalid JSON object may still contain text useful to a human.
                 # These candidate fields never become validated output or quality scores.
-                try:
-                    candidate = json.loads(record.get('raw_output') or '')
-                except ValueError:
-                    candidate = {}
+                candidate = record.get('parsed')
+                if not isinstance(candidate, dict):
+                    try:
+                        candidate = json.loads(record.get('raw_output') or '')
+                    except ValueError:
+                        candidate = {}
                 if isinstance(candidate, dict):
                     for destination, source in [('response', 'response'), ('stated_handoff', 'handoff_decision'),
                                                 ('stated_target', 'handoff_target'), ('confidence', 'confidence'),
