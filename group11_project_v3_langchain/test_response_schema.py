@@ -77,6 +77,23 @@ class ResponseTests(unittest.TestCase):
             self.assertTrue(torch.isfinite(scores[0,token]))
             prefix.append(token)
 
+    def test_reason_constraint_is_exported_for_decoding(self):
+        import re
+        schema = BenchmarkResponse.model_json_schema()
+        pattern = schema['properties']['reason']['pattern']
+        # Outlines 1.1 prioritizes minLength over pattern; verify compiled decoding.
+        from outlines_core.fsm.outlines_core_rs import build_regex_from_schema
+        compiled = build_regex_from_schema(json.dumps(schema))
+        self.assertNotIn('minLength', schema['properties']['reason'])
+        valid = self.payload()
+        self.assertIsNotNone(re.fullmatch(compiled, json.dumps(valid)))
+        invalid = self.payload(); invalid['reason'] = 'One. Two. Three.'
+        self.assertIsNone(re.fullmatch(compiled, json.dumps(invalid)))
+        for reason in ('One sentence.', 'One. Two!', 'One?! Two!', 'One. Second fragment'):
+            self.assertIsNotNone(re.fullmatch(pattern, reason))
+        for reason in ('One. Two. Three.', 'One. Two. Fragment'):
+            self.assertIsNone(re.fullmatch(pattern, reason))
+
     def test_pair_retains_failures(self):
         class FakeGenerator:
             def generate(inner, system, prompt, schema, record):
