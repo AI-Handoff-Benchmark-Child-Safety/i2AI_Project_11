@@ -126,3 +126,8 @@ python batch_results.py merge \
 The merger checks matching experiment configuration, record identity and schema-valid outputs. It rejects conflicting duplicates and unexpected condition files, deduplicates identical copies with provenance, and writes `results.jsonl`, `coverage.csv`, and `merge_report.json`. It returns 0 when all 120 expected records are valid; otherwise it returns 1 and reports missing, interrupted, invalid and token-limited outputs. Source run directories remain available. Paths to identical checkpoints may differ across computers; hashes and inference package versions must match. Machine details are recorded because cross-platform numerical differences can still occur.
 
 This command supports the new format-version-2 manifests. Earlier single-case smoke runs remain readable but cannot be resumed or merged through this interface. Combined results contain generation evidence for human review; they do not include automated safety or accuracy scores.
+
+
+## Phi-4-mini-instruct local evaluation
+
+See [Phi setup and teammate handoff](docs/PHI_HANDOFF.md) for the float16/MPS experiment, checkpoint verification, person-B command, resume and merge instructions. Run with `--dtype float16 --attention-implementation eager --constraint-engine outlines --device mps --max-new-tokens 1024`. The default local loader continues to use float32 when precision is not supplied. Manifests and merge checks record the selected precision and attention implementation.

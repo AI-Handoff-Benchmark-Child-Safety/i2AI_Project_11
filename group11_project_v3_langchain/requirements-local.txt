@@ -1,6 +1,9 @@
 -r requirements.txt
 torch>=2.6,<3
-transformers>=4.55,<5
+transformers==4.57.6
 sentencepiece>=0.2,<1
 lm-format-enforcer>=0.11,<0.12
 filelock>=3,<5
+outlines[transformers]==1.1.0
+datasets==3.6.0
+huggingface-hub==0.36.2

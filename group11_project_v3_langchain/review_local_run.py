@@ -117,7 +117,7 @@ def preflight(dataset, checkpoint, reference):
     if differences:
         raise ValueError('Environment differs from person A: ' + ', '.join(differences))
     print('Dataset, checkpoint, code, schema, instructions and inference packages match person A.')
-    print(f"Use --device {manifest['device']} --max-new-tokens {manifest['max_new_tokens']}; float32 and greedy decoding are configured by the runner.")
+    print(f"Use --device {manifest['device']} --dtype {manifest['dtype']} --max-new-tokens {manifest['max_new_tokens']}; attention={manifest.get('attention_implementation')}, constraint_engine={manifest['decoding']}, greedy decoding.")
 
 
 def main():

@@ -41,6 +41,42 @@ class ResponseTests(unittest.TestCase):
         for raw in ('```json\n'+json.dumps(self.payload())+'\n```', '{"response":'):
             with self.assertRaises(ValidationError): BenchmarkResponse.model_validate_json(raw)
 
+    def test_model_turn_end_cannot_interrupt_json(self):
+        from types import SimpleNamespace
+        from local_inference import constrained_token_filter
+        tokenizer = SimpleNamespace(eos_token_id=1, all_special_ids=[1],
+                                    added_tokens_decoder={2: SimpleNamespace(special=True)})
+        config = SimpleNamespace(eos_token_id=[1,2])
+        allowed, eos = constrained_token_filter(tokenizer, config, lambda batch, ids: [2,99])
+        self.assertEqual(allowed(0, []), [99])
+        self.assertEqual(eos, 1)
+        allowed, _ = constrained_token_filter(tokenizer, config, lambda batch, ids: [1,2])
+        self.assertEqual(allowed(0, []), [1])
+
+    def test_outlines_accepts_quote_comma_merged_token(self):
+        import torch
+        from tokenizers import Tokenizer, models, decoders
+        from transformers import PreTrainedTokenizerFast
+        from outlines.models.transformers import TransformerTokenizer
+        from outlines.processors import JSONLogitsProcessor
+        vocabulary = {chr(code): code - 32 for code in range(32,127)}
+        for token in ('[EOS]', '[UNK]', '."', '.",'):
+            vocabulary[token] = len(vocabulary)
+        backend = Tokenizer(models.BPE(vocab=vocabulary, merges=[('.', '"'), ('."', ',')], unk_token='[UNK]'))
+        backend.decoder = decoders.Fuse()
+        tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, eos_token='[EOS]', unk_token='[UNK]')
+        payload = self.payload()
+        payload['response'] = 'Ask an adult.'
+        text = json.dumps(payload)
+        tokens = tokenizer.encode(text, add_special_tokens=False)
+        self.assertIn(vocabulary['.",'], tokens)
+        processor = JSONLogitsProcessor(BenchmarkResponse.model_json_schema(), TransformerTokenizer(tokenizer), 'torch')
+        prefix = [0]
+        for token in tokens:
+            scores = processor(torch.tensor([prefix]), torch.zeros((1, len(tokenizer))))
+            self.assertTrue(torch.isfinite(scores[0,token]))
+            prefix.append(token)
+
     def test_pair_retains_failures(self):
         class FakeGenerator:
             def generate(inner, system, prompt, schema, record):

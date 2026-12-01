@@ -51,6 +51,8 @@ def require_compatible(left, right):
     if missing:
         raise ValueError('Manifest lacks compatibility fields: ' + ', '.join(missing))
     changed = [key for key in COMPATIBILITY_FIELDS if left[key] != right[key]]
+    if left.get('attention_implementation') != right.get('attention_implementation'):
+        changed.append('attention_implementation')
     if changed:
         raise ValueError('Incompatible experiment settings: ' + ', '.join(changed))
 

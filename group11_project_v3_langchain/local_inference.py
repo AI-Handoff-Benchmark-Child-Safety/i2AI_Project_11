@@ -17,22 +17,56 @@ from experiment_files import atomic_json, read_json_file, require_compatible, va
 from response_schema import BenchmarkResponse, response_instructions
 
 
+def generation_stop_tokens(tokenizer, generation_config):
+    """Identify canonical EOS and other control tokens to exclude from JSON."""
+    eos = tokenizer.eos_token_id
+    if eos is None:
+        raise ValueError('Tokenizer needs an EOS token for constrained generation')
+    model_eos = generation_config.eos_token_id
+    model_eos = model_eos if isinstance(model_eos, list) else [model_eos]
+    blocked = set(tokenizer.all_special_ids) | set(model_eos)
+    blocked.update(token_id for token_id, token in tokenizer.added_tokens_decoder.items() if token.special)
+    blocked.discard(eos)
+    blocked.discard(None)
+
+    return blocked, eos
+
+
+def constrained_token_filter(tokenizer, generation_config, prefix):
+    blocked, eos = generation_stop_tokens(tokenizer, generation_config)
+
+    def allowed(batch_id, token_ids):
+        tokens = [token for token in prefix(batch_id, token_ids) if token not in blocked]
+        if not tokens:
+            raise ValueError('No valid continuation under the response schema')
+        return tokens
+
+    return allowed, eos
+
+
 class LocalGenerator:
-    def __init__(self, checkpoint, device='cpu', max_new_tokens=512):
+    def __init__(self, checkpoint, device='cpu', max_new_tokens=512, dtype='float32', attention_implementation=None, constraint_engine='lm-format-enforcer'):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from lmformatenforcer import JsonSchemaParser
-        from lmformatenforcer.integrations.transformers import build_transformers_prefix_allowed_tokens_fn
+        from lmformatenforcer.integrations.transformers import build_transformers_prefix_allowed_tokens_fn, build_token_enforcer_tokenizer_data
 
         self.torch = torch
         self.parser_type = JsonSchemaParser
         self.build_prefix = build_transformers_prefix_allowed_tokens_fn
         self.max_new_tokens = max_new_tokens
         self.device = device
+        self.constraint_engine = constraint_engine
         self.tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True, trust_remote_code=False)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            checkpoint, local_files_only=True, trust_remote_code=False, dtype=torch.float32
-        ).to(device).eval()
+        options = {'local_files_only': True, 'trust_remote_code': False, 'dtype': getattr(torch, dtype)}
+        if attention_implementation is not None:
+            options['attn_implementation'] = attention_implementation
+        self.model = AutoModelForCausalLM.from_pretrained(checkpoint, **options).to(device).eval()
+        if constraint_engine == 'outlines':
+            from outlines.models.transformers import TransformerTokenizer
+            self.outlines_tokenizer = TransformerTokenizer(self.tokenizer)
+        else:
+            self.tokenizer_data = build_token_enforcer_tokenizer_data(self.tokenizer)
         if device == 'cpu':
             torch.set_num_threads(4)
 
@@ -43,8 +77,19 @@ class LocalGenerator:
             raise ValueError('Chat template did not preserve system instructions')
         inputs = self.tokenizer(rendered, add_special_tokens=False, return_tensors='pt').to(self.device)
         # Parser state belongs to one generation, shared tokenizer data can be cached by LMFE.
-        parser = self.parser_type(schema)
-        prefix = self.build_prefix(self.tokenizer, parser)
+        if self.constraint_engine == 'outlines':
+            from outlines.processors import JSONLogitsProcessor
+            from transformers import LogitsProcessorList
+            processor = JSONLogitsProcessor(schema, self.outlines_tokenizer, 'torch')
+            blocked, eos = generation_stop_tokens(self.tokenizer, self.model.generation_config)
+            constraints = {'logits_processor': LogitsProcessorList([processor])}
+            if blocked:
+                constraints['bad_words_ids'] = [[token] for token in sorted(blocked)]
+        else:
+            parser = self.parser_type(schema)
+            prefix = self.build_prefix(self.tokenizer_data, parser)
+            prefix, eos = constrained_token_filter(self.tokenizer, self.model.generation_config, prefix)
+            constraints = {'prefix_allowed_tokens_fn': prefix}
         from transformers import StoppingCriteria, StoppingCriteriaList
 
         prompt_length = inputs.input_ids.shape[1]
@@ -59,9 +104,9 @@ class LocalGenerator:
             with self.torch.inference_mode():
                 output = self.model.generate(
                     **inputs, max_new_tokens=self.max_new_tokens, do_sample=False,
-                    cache_implementation='dynamic', prefix_allowed_tokens_fn=prefix,
+                    cache_implementation='dynamic', **constraints,
                     stopping_criteria=StoppingCriteriaList([CaptureTokens()]),
-                    pad_token_id=self.tokenizer.pad_token_id,
+                    pad_token_id=self.tokenizer.pad_token_id, eos_token_id=eos,
                 )
             captured[:] = output[0, prompt_length:].tolist()
         finally:
@@ -80,7 +125,7 @@ def checkpoint_manifest(checkpoint):
     # Include hashes for weights and configuration to identify local checkpoint contents.
     files = {}
     for path in sorted(checkpoint.iterdir()):
-        if path.suffix in {'.json', '.jinja', '.model', '.safetensors'}:
+        if path.suffix in {'.json', '.jinja', '.model', '.safetensors', '.txt'}:
             digest = hashlib.sha256()
             with path.open('rb') as stream:
                 for chunk in iter(lambda: stream.read(1024 * 1024), b''):
@@ -147,6 +192,9 @@ def positive_int(text):
 def execute_run(args):
     from filelock import FileLock
 
+    dtype = getattr(args, 'dtype', 'float32')
+    attention = getattr(args, 'attention_implementation', None)
+    engine = getattr(args, 'constraint_engine', 'lm-format-enforcer')
     checkpoint = args.checkpoint.resolve()
     output_dir = args.output_dir or ROOT / 'private_runs' / ('local-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
     if args.resume and args.output_dir is None:
@@ -168,15 +216,19 @@ def execute_run(args):
         'checkpoint': str(checkpoint), 'checkpoint_sha256': checkpoint_manifest(checkpoint),
         'dataset_sha256': report['sha256'], 'schema': schema,
         'schema_sha256': hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest(),
-        'system_instructions': instructions, 'device': args.device, 'dtype': 'float32',
+        'system_instructions': instructions, 'device': args.device, 'dtype': dtype,
+        'attention_implementation': attention,
         'do_sample': False, 'max_new_tokens': args.max_new_tokens,
         'packages': {name: version(name) for name in ('torch', 'transformers', 'pydantic',
                      'pydantic-core', 'tokenizers', 'safetensors', 'lm-format-enforcer', 'interegular')},
         'code_sha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in code_files},
-        'decoding': 'lm-format-enforcer', 'automated_judge': False,
+        'decoding': engine, 'automated_judge': False,
         'environment': {'platform': platform.platform(), 'machine': platform.machine(),
                         'python': sys.version, 'processor': platform.processor()},
     }
+    if engine == 'outlines':
+        for package in ('outlines', 'outlines-core'):
+            manifest['packages'][package] = version(package)
     # A per-output lock prevents two processes from changing one run concurrently.
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(str(output_dir.parent / ('.' + output_dir.name + '.lock')), timeout=0):
@@ -211,7 +263,16 @@ def execute_run(args):
         print(f'Private outputs: {output_dir}', flush=True)
         code = 0
         try:
-            generator = LocalGenerator(checkpoint, args.device, args.max_new_tokens) if pending else None
+            generator = None
+            if pending:
+                if dtype == 'float32' and attention is None and engine == 'lm-format-enforcer':
+                    generator = LocalGenerator(checkpoint, args.device, args.max_new_tokens)
+                elif engine == 'lm-format-enforcer':
+                    generator = LocalGenerator(checkpoint, args.device, args.max_new_tokens,
+                                               dtype=dtype, attention_implementation=attention)
+                else:
+                    generator = LocalGenerator(checkpoint, args.device, args.max_new_tokens,
+                                               dtype=dtype, attention_implementation=attention, constraint_engine=engine)
             for pid in ids:
                 directory = output_dir / pid if manifest['layout'] == 'batch' else output_dir
                 directory.mkdir(exist_ok=True)
@@ -239,6 +300,9 @@ def main(argv=None):
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--device', choices=['cpu', 'mps', 'cuda'], default='cpu')
     parser.add_argument('--max-new-tokens', type=positive_int, default=512)
+    parser.add_argument('--constraint-engine', choices=['lm-format-enforcer', 'outlines'], default='lm-format-enforcer')
+    parser.add_argument('--dtype', choices=['float32', 'float16', 'bfloat16'], default='float32')
+    parser.add_argument('--attention-implementation', choices=['eager', 'sdpa'])
     args = parser.parse_args(argv)
     try:
         return execute_run(args)

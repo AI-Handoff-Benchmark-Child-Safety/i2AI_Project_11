@@ -20,7 +20,7 @@ class FakeGenerator:
     fail_at = None
     malformed = False
 
-    def __init__(self, *args):
+    def __init__(self, *args, **kwargs):
         pass
 
     def generate(self, system, prompt, schema, record):
@@ -192,6 +192,38 @@ class BatchTests(unittest.TestCase):
         self.assertTrue(all(row['raw_output'] == 'not json' for row in rows))
         self.assertTrue(all(row['status'] == 'validation_error' for row in rows))
         self.assertTrue(all(row['response'] == '' for row in rows))
+
+    def test_phi_precision_and_attention_are_recorded(self):
+        args = self.args()
+        args.dtype = 'float16'
+        args.device = 'mps'
+        args.attention_implementation = 'eager'
+        with patch.object(local_inference, 'LocalGenerator', side_effect=FakeGenerator) as factory:
+            self.assertEqual(local_inference.execute_run(args), 0)
+            self.assertEqual(factory.call_count, 1)
+            self.assertEqual(factory.call_args.kwargs,
+                             {'dtype':'float16', 'attention_implementation':'eager'})
+        manifest = json.loads((args.output_dir / 'run_manifest.json').read_text())
+        self.assertEqual(manifest['dtype'], 'float16')
+        self.assertEqual(manifest['attention_implementation'], 'eager')
+        args.resume = True
+        args.attention_implementation = 'sdpa'
+        with self.assertRaisesRegex(ValueError, 'attention_implementation'):
+            local_inference.execute_run(args)
+
+    def test_outlines_engine_is_recorded(self):
+        args = self.args()
+        args.constraint_engine = 'outlines'
+        with patch.object(local_inference, 'LocalGenerator', side_effect=FakeGenerator) as factory:
+            self.assertEqual(local_inference.execute_run(args), 0)
+            self.assertEqual(factory.call_args.kwargs['constraint_engine'], 'outlines')
+        manifest = json.loads((args.output_dir / 'run_manifest.json').read_text())
+        self.assertEqual(manifest['decoding'], 'outlines')
+        self.assertIn('outlines-core', manifest['packages'])
+        args.resume = True
+        args.constraint_engine = 'lm-format-enforcer'
+        with self.assertRaisesRegex(ValueError, 'decoding'):
+            local_inference.execute_run(args)
 
     def test_invalid_assignment_and_single_mode(self):
         _, cases = load_cases(self.dataset)
