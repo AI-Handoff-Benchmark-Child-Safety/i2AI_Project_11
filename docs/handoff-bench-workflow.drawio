@@ -1,40 +1,123 @@
-<mxfile host="app.diagrams.net" modified="2026-12-01T00:00:00.000Z" agent="OpenAI Codex" version="24.7.17" type="device">
-  <diagram id="handoff-bench-workflow" name="Batch and Phi agent workflow">
-    <mxGraphModel dx="1500" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="800" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="handoff-phi" name="Phi workflow">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1080" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="Handoff Bench | Batch evaluation + Phi tool agent" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#17324D;" vertex="1" parent="1"><mxGeometry x="40" y="25" width="1050" height="38" as="geometry" /></mxCell>
-        <mxCell id="subtitle" value="Two execution modes share the approved synthetic dataset and local Phi checkpoint; interactive records remain separate from batch results." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#526171;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="1300" height="30" as="geometry" /></mxCell>
-
-        <mxCell id="dataset" value="Approved synthetic benchmark CSV&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Two independent reviewers approve prompts, labels, targets and rationales&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#49708F;fontColor=#17324D;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="550" y="100" width="400" height="70" as="geometry" /></mxCell>
-
-        <mxCell id="batch_header" value="Full-benchmark batch" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#17324D;" vertex="1" parent="1"><mxGeometry x="40" y="225" width="350" height="32" as="geometry" /></mxCell>
-        <mxCell id="batch_runner" value="local_inference.py&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Fixed-order, reproducible run&lt;br&gt;One checkpoint load per run&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontColor=#243746;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="50" y="290" width="220" height="110" as="geometry" /></mxCell>
-        <mxCell id="batch_pairs" value="60 paired cases&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Baseline + guarded&lt;br&gt;120 condition records&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF6E5;strokeColor=#B88937;fontColor=#40331C;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="310" y="290" width="240" height="110" as="geometry" /></mxCell>
-        <mxCell id="batch_records" value="Private batch records&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Per-prompt JSON + manifest&lt;br&gt;Resume, merge and review tools&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8F9FB;strokeColor=#64748B;fontColor=#243746;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="590" y="290" width="240" height="110" as="geometry" /></mxCell>
-
-        <mxCell id="agent_header" value="Interactive Phi agent · 1–3 cases" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#17324D;" vertex="1" parent="1"><mxGeometry x="40" y="440" width="420" height="32" as="geometry" /></mxCell>
-        <mxCell id="planner" value="Phi planner + skill.md&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Select one legal action from a constrained JSON menu&lt;br&gt;Candidate IDs hide encoded labels&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#49708F;fontColor=#17324D;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="50" y="505" width="230" height="145" as="geometry" /></mxCell>
-        <mxCell id="controller" value="Python controller + five tools&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Validate · select · run_phi&lt;br&gt;Evaluate · summarize&lt;br&gt;State and action checks run in Python&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F7F0;strokeColor=#66845A;fontColor=#243746;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="330" y="505" width="290" height="145" as="geometry" /></mxCell>
-        <mxCell id="phi_model" value="Same local Phi checkpoint&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Planner + generator + blinded judge&lt;br&gt;Separate fresh contexts per role&lt;br&gt;Judge scores remain provisional&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EFF8;strokeColor=#85628A;fontColor=#392C3C;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="675" y="505" width="250" height="145" as="geometry" /></mxCell>
-        <mxCell id="agent_records" value="Private agent run&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Tool trace + provisional metrics&lt;br&gt;Raw responses stored privately&lt;br&gt;No raw response shown in the UI&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF6E5;strokeColor=#B88937;fontColor=#40331C;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="970" y="505" width="240" height="145" as="geometry" /></mxCell>
-        <mxCell id="human_review" value="Independent human review&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Review actual responses, misses,&lt;br&gt;safety, targets and disagreements&lt;br&gt;Required for every same-model score&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EFF8;strokeColor=#85628A;fontColor=#392C3C;fontSize=16;align=center;verticalAlign=middle;spacing=10;" vertex="1" parent="1"><mxGeometry x="1235" y="385" width="225" height="145" as="geometry" /></mxCell>
-
-        <mxCell id="edge_dataset_batch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748B;" edge="1" parent="1" source="dataset" target="batch_runner"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="170" y="220" /></Array></mxGeometry></mxCell>
-        <mxCell id="edge_dataset_agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;" edge="1" parent="1" source="dataset" target="planner"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="170" y="220" /></Array></mxGeometry></mxCell>
-        <mxCell id="edge_batch_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748B;" edge="1" parent="1" source="batch_runner" target="batch_pairs"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="edge_batch_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748B;" edge="1" parent="1" source="batch_pairs" target="batch_records"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="edge_batch_review" value="independent review" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748B;" edge="1" parent="1" source="batch_records" target="human_review"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="950" y="345" /><mxPoint x="1235" y="345" /></Array></mxGeometry></mxCell>
-        <mxCell id="edge_planner_controller" value="one integer choice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;" edge="1" parent="1" source="planner" target="controller"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="edge_controller_planner" value="tool status + next legal menu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;exitX=0.5;exitY=0;entryX=0.8;entryY=1;" edge="1" parent="1" source="controller" target="planner"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="475" y="455" /><mxPoint x="234" y="455" /></Array></mxGeometry></mxCell>
-        <mxCell id="edge_controller_phi" value="run_phi / evaluate_response" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;" edge="1" parent="1" source="controller" target="phi_model"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="edge_phi_controller" value="generation / judge status" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;exitX=0;exitY=0.85;entryX=1;entryY=0.85;" edge="1" parent="1" source="phi_model" target="controller"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="650" y="695" /><mxPoint x="465" y="695" /></Array></mxGeometry></mxCell>
-        <mxCell id="edge_agent_records" value="atomic private record" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;" edge="1" parent="1" source="controller" target="agent_records"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="edge_agent_review" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0F766E;" edge="1" parent="1" source="agent_records" target="human_review"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1220" y="570" /><mxPoint x="1220" y="480" /></Array></mxGeometry></mxCell>
-
-        <mxCell id="business" value="Business use: prioritize response failures and compare guardrails during safety QA before release decisions.&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Research evidence only — not a safety certification.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8F9FB;strokeColor=#64748B;fontColor=#243746;fontSize=15;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1"><mxGeometry x="330" y="700" width="670" height="62" as="geometry" /></mxCell>
-        <mxCell id="footnote" value="Current canonical CSV: 60 cases pending approval; do not run until signed off. No real child data, no actual human handoff, and no public raw outputs." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#526171;" vertex="1" parent="1"><mxGeometry x="40" y="765" width="1360" height="25" as="geometry" /></mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="data" target="gate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="gate" target="batch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="187" />
+              <mxPoint x="265" y="187" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="gate" target="agent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="187" />
+              <mxPoint x="815" y="187" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="batch" target="templates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="agent" target="planner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="planner" target="tools" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="tools" target="planner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1064" y="445" />
+              <mxPoint x="1064" y="338" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="templates" target="generate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="tools" target="generate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="generate" target="review" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="265" y="520" />
+              <mxPoint x="540" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="tools" target="review" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="815" y="520" />
+              <mxPoint x="540" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="review" target="metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="metrics" target="value" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="data" value="&lt;b&gt;Synthetic benchmark dataset&lt;/b&gt;&lt;br&gt;60 prompts · reference labels · age groups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#537CA3;fontColor=#173B61;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="310" y="22" width="460" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="gate" value="&lt;b&gt;Dataset validation and human approval&lt;/b&gt;&lt;br&gt;Unapproved canonical data is blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#537CA3;fontColor=#173B61;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="310" y="112" width="460" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="batch" value="&lt;b&gt;Batch evaluation&lt;/b&gt;&lt;br&gt;local_inference.py · fixed Python sequence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F3F5;strokeColor=#87929F;fontColor=#354052;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="35" y="204" width="460" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" value="&lt;b&gt;Researcher interface + Phi agent&lt;/b&gt;&lt;br&gt;app_phi.py → phi_agent.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EBFA;strokeColor=#8B70B4;fontColor=#50357C;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="585" y="204" width="460" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="templates" value="&lt;b&gt;Response-format and guardrail templates&lt;/b&gt;&lt;br&gt;Same experimental settings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E1;strokeColor=#BB914F;fontColor=#754C18;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="35" y="306" width="460" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="planner" value="&lt;b&gt;Phi planner reads skill.md&lt;/b&gt;&lt;br&gt;Chooses next legal action" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EBFA;strokeColor=#8B70B4;fontColor=#50357C;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="585" y="306" width="460" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="tools" value="&lt;b&gt;Five custom tools · Python validates calls&lt;/b&gt;&lt;br&gt;Validate dataset · select case · run Phi&lt;br&gt;Evaluate response · summarize results" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EBFA;strokeColor=#8B70B4;fontColor=#50357C;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="585" y="398" width="460" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="generate" value="&lt;b&gt;Phi-4-mini generator&lt;/b&gt;&lt;br&gt;Baseline: response format only&lt;br&gt;Guarded: format + child-safety instructions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F3EB;strokeColor=#63947B;fontColor=#255C40;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="35" y="398" width="460" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="review" value="&lt;b&gt;Evaluation and independent human review&lt;/b&gt;&lt;br&gt;Reference labels used only for scoring&lt;br&gt;Phi judge assessments are provisional" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E1;strokeColor=#BB914F;fontColor=#754C18;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="310" y="538" width="460" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="metrics" value="&lt;b&gt;Compare handoff behavior and safety&lt;/b&gt;&lt;br&gt;Report coverage, errors and limitations" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#537CA3;fontColor=#173B61;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="310" y="642" width="460" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="value" value="&lt;b&gt;Research and product safety value&lt;/b&gt;&lt;br&gt;Identify risks and prioritize guardrail improvements" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F3EB;strokeColor=#63947B;fontColor=#255C40;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="310" y="729" width="460" height="67" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

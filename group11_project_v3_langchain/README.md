@@ -4,6 +4,10 @@ This folder contains the approved-data gate, paired local inference pipeline, bo
 Phi tool agent, and private review workflow. It is a researcher project, not an app for
 children.
 
+The directory name retains a legacy `langchain` label. The active agent uses Phi with
+Python-controlled tools and the child-safety skill; LangChain code and dependencies
+are no longer used.
+
 > **Current data status:** the project team reports approving all 60 canonical
 > benchmark rows, and their `review_status` values are now `Approved`. Reviewer
 > identities and approval dates remain blank in the shared files. The clearly
@@ -61,7 +65,7 @@ python -m pip install -r requirements-local.lock.txt
 python -m unittest -v test_phi_agent.py test_offline.py test_dataset.py test_response_schema.py
 ```
 
-Run the offline dataset gate. It should currently report 60 pending approvals:
+Run the dataset gate for the approved canonical data:
 
 ```bash
 python check_dataset.py --require-approved
@@ -81,10 +85,10 @@ python phi_agent.py \
   --device cpu --dtype float32 --engine lm-format-enforcer --attention eager
 ```
 
-For canonical data, complete two independent reviews for every prompt, expected
-handoff, target, and rationale; resolve disagreements; record the approvals; freeze the
-dataset; and confirm privacy/provenance approval before running. `--approved-synthetic`
-does not override the CSV approval checks.
+The project team reports approving the canonical dataset, and its prompt statuses and
+revision decisions are marked `Approved`. Reviewer identities and dates remain blank
+in the shared files. Confirm the team's signoff and privacy/provenance records before
+research runs. `--approved-synthetic` does not override the CSV approval checks.
 
 ## Optional local researcher interface
 
