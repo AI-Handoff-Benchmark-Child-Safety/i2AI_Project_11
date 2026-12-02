@@ -1,8 +1,8 @@
+**Intro to AI · Group 11**
+
 # AI Handoff Benchmark for Child Safety
 
 The handoff benchmark is a research prototype that evaluates whether an AI model appropriately involves a trusted human when responding to a simulated child's question. It compares responses generated with and without additional child-safety instructions to identify missed or unnecessary handoffs.
-
-**Intro to AI · Carnegie Mellon University, Heinz College · Group 11**
 
 [Website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) · [Local Phi experiment guide](group11_project_v3_langchain/docs/PHI_HANDOFF.md) · [Phi agent demo code](group11_project_v3_langchain/app_phi.py)
 
