@@ -17,6 +17,7 @@ from score_phi_responses import decision_metrics, load_responses, markdown_repor
 TOOLS = ['validate_dataset', 'select_case', 'run_phi', 'run_phi', 'summarize_results']
 TERMINAL = {'ok', 'error', 'skipped'}
 JUDGE_TOKENS = 384
+NOTEBOOKS_DIR = Path(__file__).resolve().parent.parent / 'notebooks'
 
 
 def verify_source(run, dataset):
@@ -141,7 +142,8 @@ def judge_markdown(judge):
     return '\n'.join(lines)
 
 
-def evaluate(run, dataset, checkpoint, out, resume=False):
+def evaluate(run, dataset, checkpoint, out, resume=False, *, report_dir=None):
+    report_dir = NOTEBOOKS_DIR / out.name if report_dir is None else report_dir
     source, reference, traces, records = verify_source(run, dataset)
     csv_path = run / 'responses.csv'
     weights = checkpoint_manifest(checkpoint)
@@ -167,11 +169,11 @@ def evaluate(run, dataset, checkpoint, out, resume=False):
             manifest = read_json_file(manifest_file)
             if manifest['configuration'] != config:
                 raise ValueError('Judge resume requires the same sources, checkpoint, settings, and code')
-            metrics = read_json_file(out / 'metrics.json')
+            metrics = read_json_file(report_dir / 'metrics.json')
             if any(metrics[key] != config[key] for key in ('dataset_sha256', 'responses_sha256')):
                 raise ValueError('Metadata scores do not match the judge inputs')
         else:
-            metrics = score(csv_path, dataset, out)
+            metrics = score(csv_path, dataset, out, report_dir=report_dir)
             manifest = {'configuration': config, 'created_utc': timestamp()}
         manifest.update(status='running', updated_utc=timestamp())
         manifest.pop('error_type', None)
@@ -204,8 +206,8 @@ def evaluate(run, dataset, checkpoint, out, resume=False):
             if manifest['status'] == 'complete' and judge['scored'] < len(records):
                 manifest['status'] = 'complete_with_failures'
             metrics['phi_judge'] = judge
-            atomic_json(out / 'metrics.json', metrics)
-            atomic_text(out / 'summary.md', markdown_report(metrics) + judge_markdown(judge))
+            atomic_json(report_dir / 'metrics.json', metrics)
+            atomic_text(report_dir / 'summary.md', markdown_report(metrics) + judge_markdown(judge))
             manifest.update(scored=judge['scored'], expected=len(records), updated_utc=timestamp())
             atomic_json(manifest_file, manifest)
         return manifest
@@ -216,12 +218,14 @@ def main():
     parser.add_argument('--generation-run', type=Path, required=True)
     parser.add_argument('--dataset', type=Path, required=True)
     parser.add_argument('--checkpoint', type=Path, required=True)
-    parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--output-dir', type=Path, required=True, help='Private judge and review directory')
+    parser.add_argument('--report-dir', type=Path, help='Aggregate report directory (default: notebooks/<output-dir name>)')
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
     try:
         result = evaluate(args.generation_run.resolve(), args.dataset.resolve(), args.checkpoint.resolve(),
-                          args.output_dir.resolve(), resume=args.resume)
+                          args.output_dir.resolve(), resume=args.resume,
+                          report_dir=args.report_dir.resolve() if args.report_dir else None)
     except (OSError, ValueError, RuntimeError, Timeout) as exc:
         parser.exit(1, f'Phi evaluation stopped: {exc}\n')
     print(f"Judge scored {result['scored']}/{result['expected']} responses ({result['status']}).", flush=True)

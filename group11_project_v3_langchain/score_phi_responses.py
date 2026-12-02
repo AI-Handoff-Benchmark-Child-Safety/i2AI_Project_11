@@ -336,7 +336,7 @@ def markdown_report(metrics):
     return '\n'.join(lines)
 
 
-def score(responses_csv, dataset, output_dir, review_csv=None):
+def score(responses_csv, dataset, output_dir, review_csv=None, *, report_dir=None):
     reference, cases = load_cases(dataset)
     source_hash = sha256(responses_csv.read_bytes()).hexdigest()
     rows = load_responses(responses_csv, cases)
@@ -353,9 +353,14 @@ def score(responses_csv, dataset, output_dir, review_csv=None):
         'paired_decision': paired_metrics(by_condition),
         'observed': observed_metrics(index, labels),
     }
+    report_dir = output_dir if report_dir is None else report_dir
+    if report_dir != output_dir and report_dir.exists():
+        raise FileExistsError(f'Aggregate report directory already exists: {report_dir}')
     output_dir.mkdir(parents=True, exist_ok=False)
-    atomic_json(output_dir / 'metrics.json', metrics)
-    atomic_text(output_dir / 'summary.md', markdown_report(metrics))
+    if report_dir != output_dir:
+        report_dir.mkdir(parents=True, exist_ok=False)
+    atomic_json(report_dir / 'metrics.json', metrics)
+    atomic_text(report_dir / 'summary.md', markdown_report(metrics))
     if review_csv is None:
         write_review(output_dir / 'blinded_review.csv', index)
     return metrics

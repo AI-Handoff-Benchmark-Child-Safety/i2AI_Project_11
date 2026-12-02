@@ -137,9 +137,11 @@ python phi_evaluate_batch.py \
 Repeat with `--resume` to continue an interrupted judge run. The evaluator verifies
 the CSV against the source tool traces and uses the same local Phi checkpoint in a
 fresh context for each judge call. It records stated metadata scores and provisional
-observed handoff scores independently. The private blinded review CSV supports
-independent human review.
+observed handoff scores independently. Aggregate metrics and the report go to
+`notebooks/phi-tool-evaluation/` by default. Use `--report-dir` to choose a different
+location, and use the same directory when resuming. The blinded review CSV and
+per-response judge records go to the private judge directory.
 
 Run [the analysis notebook](../../notebooks/04_analyze_results.ipynb) after the
-evaluation to render figures and the judge table. It verifies input hashes and
-defaults to the tool-generated CSV and its new evaluation directory.
+evaluation to refresh its figures and judge table. It verifies the tool-generated
+CSV and approved dataset hashes against the aggregate metrics.
