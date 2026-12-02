@@ -10,7 +10,7 @@ Use Python 3.12 on an Apple Silicon Mac with MPS available. This run uses float1
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-local.lock.txt
-python -m unittest test_batch_runs.py test_response_schema.py test_offline.py test_dataset.py test_langchain_agent.py
+python -m unittest test_batch_runs.py test_response_schema.py test_offline.py test_dataset.py test_phi_agent.py
 python check_dataset.py --require-approved
 python -c 'import torch; print("MPS available:", torch.backends.mps.is_available())'
 ```
@@ -78,7 +78,7 @@ The first diagnostic smoke runs are retained separately. Use the `phi-person-a` 
 
 ## Score the corrected 120-response CSV
 
-Run this offline from the LangChain project directory using the approved snapshot from the same experiment.
+Run this offline from the project folder using the approved snapshot from the same experiment.
 
 ```bash
 python score_phi_responses.py \
@@ -93,4 +93,4 @@ Give reviewers only `blinded_review.csv` from the output directory. Fill `observ
 
 To score reviewed rows, rerun the command with `--review-csv path/to/adjudicated_review.csv` and a new `--output-dir`. Partial labels are accepted, and observed accuracy and metadata agreement use the available definitive labels with coverage reported per field and condition.
 
-For the project rubric, the [five custom agent tools](../README.md#five-tools) are exposed with their method docstrings in the native LangChain agent. The agent loads the [benchmark skill](../skills/child-safety-benchmark/skill.md), which defines the tool sequence and uses the [templates](../skills/child-safety-benchmark/templates). The Phi scores describe saved fixed-order inference. The offline LangChain tests verify native tool calls and workflow controls.
+The [five custom agent tools](../README.md#five-tools) are exposed to the bounded Phi planner with their method docstrings. The agent loads the [benchmark skill](../skills/child-safety-benchmark/skill.md), which defines the tool sequence and uses the [templates](../skills/child-safety-benchmark/templates). The Phi batch scores describe saved fixed-order inference. Offline Phi-agent tests verify menu choices, Python-side state controls, and tool execution without downloading a checkpoint.

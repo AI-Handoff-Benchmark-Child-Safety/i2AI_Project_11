@@ -1,2 +1,3 @@
--r requirements.txt
+# Local Phi agent UI; installs the same inference dependencies plus Streamlit.
+-r requirements-local.txt
 streamlit>=1.40,<2

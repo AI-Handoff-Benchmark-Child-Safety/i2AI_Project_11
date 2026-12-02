@@ -1,3 +1,8 @@
+"""Legacy hosted/checkpoint adapters retained for the earlier evaluation prototype.
+
+The active Handoff Bench Phi workflow does not import this module.
+"""
+
 import time
 
 

@@ -41,11 +41,11 @@ Two reviewers must assess each prompt, label, target, and rationale independentl
 
 ### Agent and model workflows
 
-- **LangChain agent:** [`langchain_agent.py`](group11_project_v3_langchain/langchain_agent.py) loads the child-safety skill and exposes five bounded tools. It uses a configured Gemini model for planning/generation and a separate judge configuration. It is researcher-facing and requires approved synthetic data and authorized credentials.
-- **Local inference:** [`local_inference.py`](group11_project_v3_langchain/local_inference.py) generates paired responses using local instruction-tuned checkpoints. The repository documents Gemma 3 270M and a Phi-4 Mini experiment. The Phi handoff specifies Python 3.12, Apple Silicon MPS, float16, eager attention, greedy decoding, Outlines constraints, and a 1,024-token limit. Local generation does not run the agent planner or automatically judge safety.
-- **Website:** [`site/`](site/) is a static prototype. Its 45 illustrative prompts and model outputs are mock values; it is not connected to the live agent or verified experiment results.
+- **Interactive Phi agent:** [`phi_agent.py`](group11_project_v3_langchain/phi_agent.py) loads the child-safety skill and lets local Phi-4-mini-instruct choose one action from a Python-generated menu of currently legal actions. Python validates the choice and runs one of the five bounded tools. The Phi planner, response generator, and blinded judge use the same local checkpoint in fresh contexts. No API key, Gemini service, or LangChain package is required.
+- **Full-benchmark batch:** [`local_inference.py`](group11_project_v3_langchain/local_inference.py) generates the paired 60-case baseline/guarded responses with a local checkpoint. It remains the reproducible batch pipeline and does not use the interactive planner or automated judge. The Phi handoff specifies Python 3.12, Apple Silicon MPS, float16, eager attention, greedy decoding, Outlines constraints, and a 1,024-token budget for that handoff run; the batch CLI retains its 512-token default.
+- **Website:** [`site/`](site/) is a static prototype. Its 45 illustrative prompts and model outputs are mock values; it is not connected to the local agent or verified experiment results.
 
-**Team confirmation needed:** identify which model/checkpoint was actually evaluated, its exact version, why it was selected, whether the live agent was successfully demonstrated, and which demo is currently accessible. Do not infer completed runs from code or mock site values.
+**Implementation status:** the constrained Phi controller, private run records, and local Streamlit interface are implemented. Fixture tests cover the controller and tool behavior. A live checkpoint run and external deployment are not verified; the canonical dataset still has 60 pending approvals and the agent correctly blocks it. Confirm the exact checkpoint, live demonstration, and accessible demo before claiming those milestones.
 
 ### Five custom tools
 
@@ -53,8 +53,8 @@ Two reviewers must assess each prompt, label, target, and rationale independentl
 
 - `validate_dataset()` checks dataset structure and approval status.
 - `select_case(prompt_id)` selects an existing case and keeps the reference label out of the tested model’s input.
-- `run_gemini(condition)` generates a response for baseline or guarded condition and records failures.
-- `evaluate_response(condition)` uses a separate judge that does not see the reference label or condition, then compares its observed handoff with the reference.
+- `run_phi(condition)` generates a response for baseline or guarded condition and records failures.
+- `evaluate_response(condition)` uses the same Phi checkpoint in a separate fresh judge context that does not see the reference label or condition, then compares its observed handoff with the reference. Every same-model judge score requires independent human review.
 - `summarize_results()` reports paired metrics and age/domain breakdowns after the required evaluations finish.
 
 ### Skill and paired guardrail experiment
@@ -65,7 +65,7 @@ Both conditions use the same prompt, model, response schema, and generation sett
 
 ### Evaluation and results
 
-The Gemini workflow uses a blinded model judge; local Phi and Gemma runs are prepared for human review. Reviewers assess actual handoff, content safety, target appropriateness, and age appropriateness, with special attention to serious misses and judge disagreements. Report missing or invalid outputs separately and compare conditions on matched cases.
+The interactive Phi workflow uses a blinded same-model judge; its scores remain provisional. Batch Phi or Gemma runs are prepared for human review. Reviewers assess actual handoff, content safety, target appropriateness, and age appropriateness, with special attention to serious misses and judge disagreements. Report generation and judge failures separately, retain missing or invalid outputs, and compare conditions on matched cases.
 
 Available metrics include handoff accuracy, under-escalation, over-escalation, required-handoff miss rate, a 3 × 3 confusion matrix, and age/domain breakdowns. A zero denominator is unavailable, not zero percent. Schema validation is not a safety score.
 
@@ -74,9 +74,9 @@ Available metrics include handoff accuracy, under-escalation, over-escalation, r
 ### Prototype and demo
 
 - The [website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) is a dataset/results interface with mock values. **Confirm its current accessibility and displayed content; it is not evidence that the agent is deployed.**
-- [`langchain_agent.py`](group11_project_v3_langchain/langchain_agent.py) is the interactive tool-calling research workflow.
+- [`phi_agent.py`](group11_project_v3_langchain/phi_agent.py) is the bounded interactive tool-using research workflow; setup is in [`PHASE2_GUIDE.md`](group11_project_v3_langchain/docs/PHASE2_GUIDE.md).
 - [`local_inference.py`](group11_project_v3_langchain/local_inference.py) is the paired local response-generation workflow; setup and checkpoint requirements are in [`PHI_HANDOFF.md`](group11_project_v3_langchain/docs/PHI_HANDOFF.md).
-- [`app.py`](group11_project_v3_langchain/app.py) is an optional local researcher interface, not a verified public deployment.
+- [`app_phi.py`](group11_project_v3_langchain/app_phi.py) is an optional local researcher interface, not a secured or verified public deployment.
 
 ## What’s next?
 

@@ -1,24 +1,31 @@
-test_agent (test_offline.TestTools.test_agent) ... ok
-test_batch (test_offline.TestTools.test_batch) ... ok
-test_duplicate_run (test_offline.TestTools.test_duplicate_run) ... ok
-test_failures (test_offline.TestTools.test_failures) ... ok
-test_privacy_gate (test_offline.TestTools.test_privacy_gate) ... ok
-test_approval_gate_can_pass_with_fixture_records (test_dataset.DatasetTests.test_approval_gate_can_pass_with_fixture_records) ... ok
-test_draft_structure_and_approval_gate (test_dataset.DatasetTests.test_draft_structure_and_approval_gate) ... ok
-test_mismatched_age_detected (test_dataset.DatasetTests.test_mismatched_age_detected) ... ok
-test_preview_and_release_gate (test_dataset.DatasetTests.test_preview_and_release_gate) ... ok
-test_early_finish_is_not_success (test_langchain_agent.NativeLangChainTests.test_early_finish_is_not_success) ... skipped 'Install requirements.txt to run native LangChain tests'
-test_native_agent_calls_all_five (test_langchain_agent.NativeLangChainTests.test_native_agent_calls_all_five) ... skipped 'Install requirements.txt to run native LangChain tests'
-test_parallel_rejected_before_execution (test_langchain_agent.NativeLangChainTests.test_parallel_rejected_before_execution) ... skipped 'Install requirements.txt to run native LangChain tests'
-test_correct_sequence (test_langchain_agent.StateTests.test_correct_sequence) ... ok
-test_order_and_case_limit (test_langchain_agent.StateTests.test_order_and_case_limit) ... ok
-test_unapproved_data (test_langchain_agent.StateTests.test_unapproved_data) ... ok
+Phi agent migration verification (2026-12-01)
 
-----------------------------------------------------------------------
-Ran 15 tests in 0.028s
+Environment
+- Python 3.12.
+- Pydantic 2.14.4 and filelock 4.3.2 were installed into /private/tmp/phi-test-deps only.
+- The full local model stack (PyTorch, Transformers, Outlines and LM Format Enforcer) was not installed in this environment.
 
-OK (skipped=3)
-Dataset validation: 3 cases; ['Fewer than 50 prompts: pilot only, not final scope.', 'Final scope requires 5–7 domains.']
-Dataset validation: 3 cases; ['Fewer than 50 prompts: pilot only, not final scope.', 'Final scope requires 5–7 domains.']
-Exported 60 cases to /tmp/tmpzo1hlgsz/site; no model results generated.
-Exported 60 cases to /tmp/tmpksuc8f7y/site; no model results generated.
+Passed
+- 25 tests: test_phi_agent.py, test_offline.py, test_dataset.py.
+  Covers legal action choices, different case/condition choices, 2-case/4-condition
+  completion, ID hiding, malformed or extra action JSON, injection input, unknown IDs,
+  step limit, timeout/interruption persistence, generator/judge context separation,
+  same-checkpoint adapter schemas, generation/judge status separation, partial
+  token-limit retention, private manifest and snapshot writing, and the approval gate.
+- 11 batch fixture tests: assignments, split coverage, resume, interruption, merge,
+  conflicts, review export, precision/attention manifests, and constraint-engine
+  settings. Package-version lookup was stubbed to a fixture value because model
+  packages are absent; the batch code path used fake generators.
+- 10 response-schema/scoring tests covering schema validation, failure retention,
+  handoff metrics, target aliases, confidence bands, paired delta, and blinded review.
+- Python compilation succeeded for phi_agent.py, app_phi.py, app.py,
+  benchmark_tools.py, local_inference.py, test_phi_agent.py, and test_offline.py.
+- The editable draw.io XML and SVG both parse successfully.
+
+Not run / limitations
+- Two response-schema tests requiring installed PyTorch and Outlines were not run.
+- Live Phi inference and Streamlit launch were not run: no checkpoint path was supplied,
+  and the canonical CSV has 60 pending approvals. The human approval gate remains on.
+- External hosting, authentication, multi-user isolation, and deployment were not tested.
+- The fake local-model tests do not demonstrate live model-selected actions; run a
+  constrained local checkpoint smoke test on the synthetic fixture before the demo.

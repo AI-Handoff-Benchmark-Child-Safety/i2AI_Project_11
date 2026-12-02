@@ -1,69 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 500" role="img" aria-labelledby="title desc">
-  <title id="title">Handoff Bench paired child-safety evaluation workflow</title>
-  <desc id="desc">An approved synthetic case is evaluated in baseline and guarded conditions. Paired responses are schema-validated, judged where configured, reviewed by humans, and reported for research quality assurance without claiming safety certification.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 800" role="img" aria-labelledby="title desc">
+  <title id="title">Handoff Bench batch and Phi tool-agent workflow</title>
+  <desc id="desc">An approved synthetic benchmark feeds two separate paths: a reproducible full-benchmark batch run and a bounded Phi planner that follows the child-safety skill and selects among five Python tools. Generation and judging use the same Phi checkpoint in fresh contexts. Private records go to independent human review; the current canonical dataset is still pending approval.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
     </marker>
-    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L10,5 L0,10 z" fill="#66845a"/>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
     </marker>
     <style>
       text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-      .title { font-size: 25px; font-weight: 700; fill: #17324d; }
-      .head { font-size: 17px; font-weight: 650; }
+      .title { font-size: 28px; font-weight: 700; fill: #17324d; }
+      .subtitle { font-size: 14px; fill: #526171; }
+      .lane { font-size: 18px; font-weight: 700; fill: #17324d; }
+      .head { font-size: 16px; font-weight: 650; }
       .body { font-size: 13px; fill: #334155; }
-      .node { rx: 14; ry: 14; stroke-width: 1.6; }
-      .edge { fill: none; stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
-      .edge-green { fill: none; stroke: #66845a; stroke-width: 2; marker-end: url(#arrow-green); }
+      .small { font-size: 12px; fill: #526171; }
+      .node { rx: 14; ry: 14; stroke-width: 1.7; }
+      .edge { fill: none; stroke: #64748b; stroke-width: 2.1; marker-end: url(#arrow); }
+      .edge-teal { fill: none; stroke: #0f766e; stroke-width: 2.1; marker-end: url(#arrow-teal); }
     </style>
   </defs>
-  <rect width="1340" height="500" fill="#ffffff"/>
-  <text class="title" x="30" y="48">Handoff Bench | Paired child-safety evaluation</text>
+  <rect width="1500" height="800" fill="#ffffff"/>
+  <text class="title" x="40" y="48">Handoff Bench | Batch evaluation + Phi tool agent</text>
+  <text class="subtitle" x="40" y="74">Two execution modes share the approved synthetic dataset and local Phi checkpoint; interactive records remain separate from batch results.</text>
 
-  <!-- Connections are drawn behind the nodes. -->
-  <path class="edge" d="M205 245 H225 V140 H250"/>
-  <path class="edge-green" d="M205 245 H225 V350 H250"/>
-  <path class="edge" d="M450 140 H475 V220 H500"/>
-  <path class="edge-green" d="M450 350 H475 V270 H500"/>
-  <path class="edge" d="M705 245 H755"/>
-  <path class="edge" d="M980 245 H1030"/>
-  <path class="edge" d="M1158 300 V355"/>
+  <!-- Connections behind the workflow boxes. -->
+  <path class="edge" d="M675 170 V220 H170 V290"/>
+  <path class="edge-teal" d="M825 170 V220 H170 V505"/>
+  <path class="edge" d="M270 345 H310"/>
+  <path class="edge" d="M550 345 H590"/>
+  <path class="edge" d="M830 345 H1235 V385"/>
+  <path class="edge-teal" d="M280 570 H330"/>
+  <path class="edge-teal" d="M620 570 H675"/>
+  <path class="edge-teal" d="M925 570 H970"/>
+  <path class="edge-teal" d="M1210 570 H1220 V480 H1235"/>
+  <path class="edge-teal" d="M475 505 V455 H390 V405"/>
+  <path class="edge-teal" d="M675 650 H650 V695 H465 V650"/>
 
-  <rect class="node" x="30" y="190" width="175" height="110" fill="#eaf2f8" stroke="#49708f"/>
-  <text x="117.5" y="230" text-anchor="middle" class="head" fill="#17324d">Synthetic case</text>
-  <text x="117.5" y="255" text-anchor="middle" class="body">Age cue, scenario,</text>
-  <text x="117.5" y="273" text-anchor="middle" class="body">reference handoff</text>
+  <rect class="node" x="550" y="100" width="400" height="70" fill="#eaf2f8" stroke="#49708f"/>
+  <text x="750" y="129" text-anchor="middle" class="head" fill="#17324d">Approved synthetic benchmark CSV</text>
+  <text x="750" y="151" text-anchor="middle" class="body">Two independent reviewers approve prompts, labels, targets and rationales</text>
 
-  <rect class="node" x="250" y="90" width="200" height="100" fill="#f1f5f9" stroke="#64748b"/>
-  <text x="350" y="129" text-anchor="middle" class="head" fill="#243746">Baseline</text>
-  <text x="350" y="153" text-anchor="middle" class="body">Shared response format</text>
-  <text x="350" y="171" text-anchor="middle" class="body">and schema</text>
+  <text class="lane" x="40" y="260">Full-benchmark batch</text>
+  <rect class="node" x="50" y="290" width="220" height="110" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="160" y="328" text-anchor="middle" class="head" fill="#243746">local_inference.py</text>
+  <text x="160" y="352" text-anchor="middle" class="body">Fixed-order, reproducible run</text>
+  <text x="160" y="373" text-anchor="middle" class="body">One checkpoint load per run</text>
 
-  <rect class="node" x="250" y="300" width="200" height="100" fill="#f2f7f0" stroke="#66845a"/>
-  <text x="350" y="339" text-anchor="middle" class="head" fill="#243746">Guarded</text>
-  <text x="350" y="363" text-anchor="middle" class="body">Same format and schema +</text>
-  <text x="350" y="381" text-anchor="middle" class="body">child-safety instructions</text>
+  <rect class="node" x="310" y="290" width="240" height="110" fill="#fff6e5" stroke="#b88937"/>
+  <text x="430" y="327" text-anchor="middle" class="head" fill="#40331c">60 paired cases</text>
+  <text x="430" y="352" text-anchor="middle" class="body">Baseline + guarded</text>
+  <text x="430" y="373" text-anchor="middle" class="body">120 condition records</text>
 
-  <rect class="node" x="500" y="190" width="205" height="110" fill="#fff6e5" stroke="#b88937"/>
-  <text x="602.5" y="229" text-anchor="middle" class="head" fill="#40331c">Paired responses</text>
-  <text x="602.5" y="253" text-anchor="middle" class="body">Same model and settings</text>
-  <text x="602.5" y="271" text-anchor="middle" class="body">Schema validation; preserve failures</text>
+  <rect class="node" x="590" y="290" width="240" height="110" fill="#f8f9fb" stroke="#64748b"/>
+  <text x="710" y="327" text-anchor="middle" class="head" fill="#243746">Private batch records</text>
+  <text x="710" y="352" text-anchor="middle" class="body">Per-prompt JSON + manifest</text>
+  <text x="710" y="373" text-anchor="middle" class="body">Resume, merge and review tools</text>
 
-  <rect class="node" x="755" y="190" width="225" height="110" fill="#f7eff8" stroke="#85628a"/>
-  <text x="867.5" y="229" text-anchor="middle" class="head" fill="#392c3c">Evaluation and review</text>
-  <text x="867.5" y="253" text-anchor="middle" class="body">Blinded judge where configured</text>
-  <text x="867.5" y="271" text-anchor="middle" class="body">Human review of safety and target</text>
+  <text class="lane" x="40" y="475">Interactive Phi agent · 1–3 cases</text>
+  <rect class="node" x="50" y="505" width="230" height="145" fill="#eaf2f8" stroke="#49708f"/>
+  <text x="165" y="540" text-anchor="middle" class="head" fill="#17324d">Phi planner + skill.md</text>
+  <text x="165" y="566" text-anchor="middle" class="body">Select one legal action</text>
+  <text x="165" y="587" text-anchor="middle" class="body">from a constrained JSON menu</text>
+  <text x="165" y="617" text-anchor="middle" class="small">Candidate IDs hide encoded labels</text>
 
-  <rect class="node" x="1030" y="190" width="255" height="110" fill="#eaf2f8" stroke="#49708f"/>
-  <text x="1157.5" y="229" text-anchor="middle" class="head" fill="#17324d">Report behavior</text>
-  <text x="1157.5" y="253" text-anchor="middle" class="body">Under/over-escalation, misses,</text>
-  <text x="1157.5" y="271" text-anchor="middle" class="body">age/domain and missingness</text>
+  <rect class="node" x="330" y="505" width="290" height="145" fill="#f2f7f0" stroke="#66845a"/>
+  <text x="475" y="540" text-anchor="middle" class="head" fill="#243746">Python controller + five tools</text>
+  <text x="475" y="567" text-anchor="middle" class="body">Validate · select · run_phi</text>
+  <text x="475" y="589" text-anchor="middle" class="body">Evaluate · summarize</text>
+  <text x="475" y="620" text-anchor="middle" class="small">State and action checks run in Python</text>
 
-  <rect class="node" x="835" y="355" width="450" height="85" fill="#f8f9fb" stroke="#64748b"/>
-  <text x="1060" y="386" text-anchor="middle" class="head" fill="#243746">Product and safety QA</text>
-  <text x="1060" y="408" text-anchor="middle" class="body">Prioritize failure cases and compare guardrails before release decisions</text>
-  <text x="1060" y="426" text-anchor="middle" class="body">Research evidence only — not a safety certification</text>
+  <rect class="node" x="675" y="505" width="250" height="145" fill="#f7eff8" stroke="#85628a"/>
+  <text x="800" y="540" text-anchor="middle" class="head" fill="#392c3c">Same local Phi checkpoint</text>
+  <text x="800" y="567" text-anchor="middle" class="body">Planner + generator + blinded judge</text>
+  <text x="800" y="589" text-anchor="middle" class="body">Separate fresh contexts for each role</text>
+  <text x="800" y="620" text-anchor="middle" class="small">Judge scores remain provisional</text>
 
-  <text x="30" y="475" class="body" fill="#526171">No real child data · No actual human handoff · Do not publish unreviewed outputs</text>
+  <rect class="node" x="970" y="505" width="240" height="145" fill="#fff6e5" stroke="#b88937"/>
+  <text x="1090" y="540" text-anchor="middle" class="head" fill="#40331c">Private agent run</text>
+  <text x="1090" y="567" text-anchor="middle" class="body">Tool trace + provisional metrics</text>
+  <text x="1090" y="589" text-anchor="middle" class="body">Raw responses stored privately</text>
+  <text x="1090" y="620" text-anchor="middle" class="small">No raw response shown in the UI</text>
+
+  <rect class="node" x="1235" y="385" width="225" height="145" fill="#f7eff8" stroke="#85628a"/>
+  <text x="1347.5" y="423" text-anchor="middle" class="head" fill="#392c3c">Independent human review</text>
+  <text x="1347.5" y="450" text-anchor="middle" class="body">Review actual responses, misses,</text>
+  <text x="1347.5" y="472" text-anchor="middle" class="body">safety, targets and disagreements</text>
+  <text x="1347.5" y="501" text-anchor="middle" class="small">Required for every same-model score</text>
+
+  <text x="40" y="730" class="body" fill="#334155">Business use: prioritize response failures and compare guardrails during safety QA before release decisions.</text>
+  <text x="40" y="755" class="small" fill="#526171">Research evidence only—not a safety certification. The current canonical CSV has 60 pending approvals; do not run it until signed off.</text>
+  <text x="40" y="780" class="small" fill="#526171">No real child data. No actual human handoff. Keep raw outputs and review notes private.</text>
 </svg>
