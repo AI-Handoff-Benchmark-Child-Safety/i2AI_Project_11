@@ -60,6 +60,11 @@ class BatchTests(unittest.TestCase):
         self.patch = patch.object(local_inference, 'LocalGenerator', FakeGenerator)
         self.patch.start()
         self.addCleanup(self.patch.stop)
+        # The mocked generator never imports inference packages. Its manifest
+        # uses stable fixture versions so these workflow tests can run offline.
+        versions = patch.object(local_inference, 'version', side_effect=lambda name: f'fixture-{name}')
+        versions.start()
+        self.addCleanup(versions.stop)
         self.stdout = redirect_stdout(io.StringIO())
         self.stdout.__enter__()
         self.addCleanup(self.stdout.__exit__, None, None, None)

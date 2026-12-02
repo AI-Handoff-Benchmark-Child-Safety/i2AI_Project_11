@@ -1,0 +1,200 @@
+{
+  "repository": "https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11",
+  "sources": [
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "data/benchmark.csv",
+      "git_blob": "91cc3ad1ae410b4b66708eeec79ead0d1e7f2c85",
+      "sha256": "72409cdeed0341e514e996278fcbddefd3390f21fe0fd4697d0ce782312ed232",
+      "bytes": 19916
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "data/benchmark.csv",
+      "git_blob": "91cc3ad1ae410b4b66708eeec79ead0d1e7f2c85",
+      "sha256": "72409cdeed0341e514e996278fcbddefd3390f21fe0fd4697d0ce782312ed232",
+      "bytes": 19916
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "data/benchmark_review.xlsx",
+      "git_blob": "2249b58fb10c022e87906d0dc228327dd1d0b739",
+      "sha256": "c9a028c5eb58f731f787978ba08500d46e6f4be02827ae976728bc754871f4f6",
+      "bytes": 24772
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "results/responses.csv",
+      "git_blob": "13687c33e1bedc7e65380e030c844ff144d5dc1c",
+      "sha256": "12e0fefecae475e8b68f27f13f9f7503edfb436912959d16eaa50bb2f15ffcd8",
+      "bytes": 32694
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "results/metrics.json",
+      "git_blob": "e37eef0b9721401b9e2e28efed801925255d0822",
+      "sha256": "87ff51329660b6a4a137e84b0ffaeb8aafeba826dd7d7fbf7d57114b9ff9ac96",
+      "bytes": 14620
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "results/summary.md",
+      "git_blob": "ada7be3704bf1d9b996abe26fa14346b42e7b3a2",
+      "sha256": "631b5f9e8398ed23b89523bd0da6fadf04b36563cd00622b3877582b15136b68",
+      "bytes": 3693
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "notebooks/analyze_results.ipynb",
+      "git_blob": "c911c1b01864976f094be5b879f50afdec4a4c2c",
+      "sha256": "9a28ad791bfcb4a8cb99ccecce019e0ce3805c40dd01c840ffd6093eb855ad3e",
+      "bytes": 1313797
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "docs/run.md",
+      "git_blob": "1b09fd9e3184855d5f51a73d17b4ed5ec9b02fec",
+      "sha256": "8d18b87c3a14d0afe9303a44ae2e1080ee40b832a505794585d05133ec6ab10e",
+      "bytes": 3286
+    },
+    {
+      "branch": "phi4-batch-evaluation",
+      "commit": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+      "path": "results/figures/07_guardrail_effects.png",
+      "git_blob": "aa2acb0094aefa869bf4216294d521ded717ecac",
+      "sha256": "f6e3e7339f6ace9ade41a433c2ea849386673748bde71b1d64e7b2ad7e1210c4",
+      "bytes": 164600
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "results/responses.csv",
+      "git_blob": "acd077ff28fdad5d67fb2f92323fe529d5fa0f8d",
+      "sha256": "f7c1d68692c5f2a27237dca2ba41da7fbb65b99aa07d9347955796b0e19e1c1a",
+      "bytes": 33187
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "results/metrics.json",
+      "git_blob": "dcf19cf52821d7415911382096f8cd09ef0091af",
+      "sha256": "3203f4fc03f5c2d3f454eb089f5d00b33396d8a7f89faf907970037a8185d5c5",
+      "bytes": 65328
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "results/summary.md",
+      "git_blob": "dd4e7d235b0ac9ddba1cd07ac9ce5cfa9809e72e",
+      "sha256": "6317401db886ba87c961841fc9dd54ac7dbd2fe61911b829dddd583daa25514d",
+      "bytes": 4210
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "notebooks/analyze_results.ipynb",
+      "git_blob": "9192133a5769105b93a2f77b0a30320721b0cbe0",
+      "sha256": "c2967adc920daf275bd207b156f15070aef84fe87271910a5b6efacda3f7b9c9",
+      "bytes": 1309265
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "docs/run.md",
+      "git_blob": "c3df006cda0a601d5b3ad9241f3c024aae377a22",
+      "sha256": "c0b058cb89558b2b16e5472ed266cbe985b7ada10d6f9d0aac5cf8a215989d3e",
+      "bytes": 3079
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "results/provisional_judgments.csv",
+      "git_blob": "13eaf38cd8efd8ee723c13d7d7b29753aa30e4e0",
+      "sha256": "ec161a8f7b5deee687320e6908052f28e5e92f795f5c2366768c3b6a0646e6e6",
+      "bytes": 5743
+    },
+    {
+      "branch": "main",
+      "commit": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3",
+      "path": "results/figures/07_guardrail_effects.png",
+      "git_blob": "db6ae70590a307cd8edd833f7cf8bf2ebdf1a061",
+      "sha256": "e1466080dac67b9c860ff288c8edee41084c904db3271c57d353d4f5b1f7f8c0",
+      "bytes": 162232
+    }
+  ],
+  "commits": {
+    "batch": "0e40f3d3e0cf9e3a4a09792ad4e214199216908e",
+    "agentic": "3161e827c0ac8abdde9cdbce31cedba5a874b9b3"
+  },
+  "release_snapshot": {
+    "dataset_sha256": "72409cdeed0341e514e996278fcbddefd3390f21fe0fd4697d0ce782312ed232",
+    "batch": {
+      "published_responses_sha256": "12e0fefecae475e8b68f27f13f9f7503edfb436912959d16eaa50bb2f15ffcd8",
+      "metrics_sha256": "87ff51329660b6a4a137e84b0ffaeb8aafeba826dd7d7fbf7d57114b9ff9ac96",
+      "paired_figure_sha256": "f6e3e7339f6ace9ade41a433c2ea849386673748bde71b1d64e7b2ad7e1210c4"
+    },
+    "agentic": {
+      "published_responses_sha256": "f7c1d68692c5f2a27237dca2ba41da7fbb65b99aa07d9347955796b0e19e1c1a",
+      "metrics_sha256": "3203f4fc03f5c2d3f454eb089f5d00b33396d8a7f89faf907970037a8185d5c5",
+      "published_judgments_sha256": "ec161a8f7b5deee687320e6908052f28e5e92f795f5c2366768c3b6a0646e6e6",
+      "paired_figure_sha256": "e1466080dac67b9c860ff288c8edee41084c904db3271c57d353d4f5b1f7f8c0"
+    }
+  },
+  "publication_status": "local_preview_pending_release",
+  "hash_notes": {
+    "responses_sha256": "Original experiment input as recorded by the source metrics",
+    "published_responses_sha256": "Committed branch response CSV, verified against the source metrics",
+    "published_judgments_sha256": "Committed branch judgment CSV, verified against the source metrics",
+    "exports": "Exact website asset bytes after applying website release controls"
+  },
+  "exports": {
+    "benchmark.json": {
+      "sha256": "a0b805b355987dfbf886421574c8bc776dd76d133c9bbfd16f91a1f445f453b2",
+      "bytes": 31512
+    },
+    "benchmark.csv": {
+      "sha256": "58433595267af007c5caddbfde5110c455922d110e7b902bc340d46fd29ad11f",
+      "bytes": 20327
+    },
+    "batch/responses.json": {
+      "sha256": "11dc4ae713cbabcae48517e115a85c76a7afcce7a9b88e2070c1ed28f5eae343",
+      "bytes": 57909
+    },
+    "batch/metrics.json": {
+      "sha256": "d980af553a796325268868e8c1055f06dbf36c5a36d29b686be3f5aee67e47bc",
+      "bytes": 15907
+    },
+    "figures/batch/07_guardrail_effects.png": {
+      "sha256": "f6e3e7339f6ace9ade41a433c2ea849386673748bde71b1d64e7b2ad7e1210c4",
+      "bytes": 164600
+    },
+    "agentic/responses.json": {
+      "sha256": "cecec76263c8726aa66fd75f964126a455520468cec06d4bb9b49b0e19b998d1",
+      "bytes": 84540
+    },
+    "agentic/metrics.json": {
+      "sha256": "2662bbba41832d0620797b6d08b468d37b111f4c68f686c024e2e7831c59fc4f",
+      "bytes": 70393
+    },
+    "agentic/provisional_judgments.json": {
+      "sha256": "ed28ccd0fa4ffae6ff40ffd6afd2db3cccfa16b45cb0640dc1e980503aa5ea4a",
+      "bytes": 25952
+    },
+    "figures/agentic/07_guardrail_effects.png": {
+      "sha256": "e1466080dac67b9c860ff288c8edee41084c904db3271c57d353d4f5b1f7f8c0",
+      "bytes": 162232
+    },
+    "coverage.json": {
+      "sha256": "3e983ec47a4e3f0280e56f80a905ae66144a438226159029172be178e243b6f6",
+      "bytes": 986
+    }
+  }
+}

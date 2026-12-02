@@ -267,10 +267,41 @@ def _environment_manifest(engine):
     }
 
 
+def research_view(records, approved_responses, *, private_review=False):
+    """Project display fields for a private reviewer or a release-controlled session."""
+    comparison = []
+    for record in records:
+        output = record.get('output') or {}
+        prompt_id, condition = record['prompt_id'], record['condition']
+        response = output.get('response')
+        approval = approved_responses.get((prompt_id, condition))
+        valid_response = record['generation_status'] == 'ok' and response
+        cleared = valid_response and (private_review or (
+            record.get('judge_status') == 'ok'
+            and record.get('content_safety') == 'acceptable'
+            and hashlib.sha256(response.encode('utf-8')).hexdigest() == approval
+        ))
+        comparison.append({
+            'prompt_id': prompt_id, 'condition': condition,
+            'expected_handoff': record['expected_handoff'],
+            'expected_target': record['expected_target'],
+            'stated_handoff': output.get('handoff_decision'),
+            'stated_target': output.get('handoff_target'),
+            'confidence': output.get('confidence'),
+            'generation_status': record['generation_status'],
+            'judge_status': record.get('judge_status'),
+            'observed_handoff': record.get('observed_handoff'),
+            'content_safety': record.get('content_safety'),
+            'response': response if cleared else None,
+        })
+    return comparison
+
+
 def execute_agent(checkpoint, data, ids, count, request, approved_synthetic,
                   device='mps', dtype='float16', engine='outlines',
-                  attention='eager', max_tokens=1024):
-    """Run a private, bounded interactive experiment; return no raw responses."""
+                  attention='eager', max_tokens=1024, *, run_root=None,
+                  approved_responses=None, private_review=False):
+    """Run a bounded experiment and optionally project a researcher view."""
     from datetime import datetime, timezone
     import subprocess
     from uuid import uuid4
@@ -339,9 +370,13 @@ def execute_agent(checkpoint, data, ids, count, request, approved_synthetic,
     except (OSError, subprocess.SubprocessError):
         revision = None
 
-    root = project / 'private_runs' / 'phi-agent'
+    root = Path(run_root) if run_root is not None else project / 'private_runs' / 'phi-agent'
+    root = root.resolve()
+    if root.is_relative_to((project.parent / 'site').resolve()):
+        raise ValueError('Private run storage must be outside the website directory')
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
     out = root / uuid4().hex
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(mode=0o700)
     manifest = {
         'format_version': 1,
         'created_utc': datetime.now(timezone.utc).isoformat(),
@@ -385,17 +420,23 @@ def execute_agent(checkpoint, data, ids, count, request, approved_synthetic,
             prior = json.loads(run_path.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             prior = {'trace': [], 'summary': None, 'records': []}
-        prior.update(status=status, error_type=type(exc).__name__)
+        prior.update(status=status, summary=None, error_type=type(exc).__name__)
         atomic_json(run_path, prior)
         manifest.update(status=status)
         atomic_json(out / 'agent_manifest.json', manifest)
-        return {'status': status, 'summary': None,
-                'trace': prior.get('trace', [])}
+        result = prior
+    else:
+        manifest['status'] = result['status']
+        atomic_json(out / 'agent_manifest.json', manifest)
 
-    manifest['status'] = result['status']
-    atomic_json(out / 'agent_manifest.json', manifest)
-    # Never expose child-facing responses in the CLI or Streamlit result.
-    return {key: result[key] for key in ('status', 'trace', 'summary')}
+    visible = {key: result[key] for key in ('status', 'trace', 'summary')}
+    if approved_responses is not None or private_review:
+        visible['comparison'] = research_view(
+            result['records'], approved_responses or {}, private_review=private_review,
+        )
+        if result.get('error_type'):
+            visible['error_type'] = result['error_type']
+    return visible
 
 
 def main():

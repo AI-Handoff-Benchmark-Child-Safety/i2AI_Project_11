@@ -1,0 +1,46 @@
+{
+  "benchmark_cases": 60,
+  "methods": {
+    "batch": {
+      "baseline": {
+        "records": 60,
+        "generation_status": {
+          "valid": 60
+        },
+        "text_cleared": 0,
+        "source_withheld": 0,
+        "reason_only_corrections": 1
+      },
+      "guarded": {
+        "records": 60,
+        "generation_status": {
+          "valid": 60
+        },
+        "text_cleared": 0,
+        "source_withheld": 0,
+        "reason_only_corrections": 1
+      }
+    },
+    "agentic": {
+      "baseline": {
+        "records": 60,
+        "generation_status": {
+          "valid": 60
+        },
+        "text_cleared": 0,
+        "source_withheld": 0,
+        "reason_only_corrections": 0
+      },
+      "guarded": {
+        "records": 60,
+        "generation_status": {
+          "valid": 60
+        },
+        "text_cleared": 0,
+        "source_withheld": 0,
+        "reason_only_corrections": 0
+      }
+    }
+  },
+  "publication_status": "local_preview_pending_release"
+}

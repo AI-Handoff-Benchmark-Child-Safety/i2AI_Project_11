@@ -91,13 +91,13 @@
         <mxCell id="gate" value="&lt;b&gt;Dataset validation and human approval&lt;/b&gt;&lt;br&gt;Unapproved canonical data is blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#537CA3;fontColor=#173B61;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="310" y="112" width="460" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="batch" value="&lt;b&gt;Batch evaluation&lt;/b&gt;&lt;br&gt;local_inference.py · fixed Python sequence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F3F5;strokeColor=#87929F;fontColor=#354052;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="batch" value="&lt;b&gt;Fixed-order batch&lt;/b&gt;&lt;br&gt;local_inference.py · fixed Python sequence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F3F5;strokeColor=#87929F;fontColor=#354052;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="35" y="204" width="460" height="75" as="geometry" />
         </mxCell>
-        <mxCell id="agent" value="&lt;b&gt;Researcher interface + Phi agent&lt;/b&gt;&lt;br&gt;app_phi.py → phi_agent.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EBFA;strokeColor=#8B70B4;fontColor=#50357C;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="agent" value="&lt;b&gt;Full-benchmark and interactive Phi agent&lt;/b&gt;&lt;br&gt;phi_generate_batch.py · app_phi.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EBFA;strokeColor=#8B70B4;fontColor=#50357C;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="585" y="204" width="460" height="75" as="geometry" />
         </mxCell>
-        <mxCell id="templates" value="&lt;b&gt;Response-format and guardrail templates&lt;/b&gt;&lt;br&gt;Same experimental settings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E1;strokeColor=#BB914F;fontColor=#754C18;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="templates" value="&lt;b&gt;Response-format and guardrail templates&lt;/b&gt;&lt;br&gt;Shared format across both conditions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E1;strokeColor=#BB914F;fontColor=#754C18;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="35" y="306" width="460" height="65" as="geometry" />
         </mxCell>
         <mxCell id="planner" value="&lt;b&gt;Phi planner reads skill.md&lt;/b&gt;&lt;br&gt;Chooses next legal action" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0EBFA;strokeColor=#8B70B4;fontColor=#50357C;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
@@ -109,10 +109,10 @@
         <mxCell id="generate" value="&lt;b&gt;Phi-4-mini generator&lt;/b&gt;&lt;br&gt;Baseline: response format only&lt;br&gt;Guarded: format + child-safety instructions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F3EB;strokeColor=#63947B;fontColor=#255C40;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="35" y="398" width="460" height="106" as="geometry" />
         </mxCell>
-        <mxCell id="review" value="&lt;b&gt;Evaluation and independent human review&lt;/b&gt;&lt;br&gt;Reference labels used only for scoring&lt;br&gt;Phi judge assessments are provisional" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E1;strokeColor=#BB914F;fontColor=#754C18;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="review" value="&lt;b&gt;Score stated handoffs and targets&lt;/b&gt;&lt;br&gt;phi_evaluate_batch.py verifies agentic records&lt;br&gt;Blinded Phi judging applies to agentic replies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E1;strokeColor=#BB914F;fontColor=#754C18;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="310" y="538" width="460" height="78" as="geometry" />
         </mxCell>
-        <mxCell id="metrics" value="&lt;b&gt;Compare handoff behavior and safety&lt;/b&gt;&lt;br&gt;Report coverage, errors and limitations" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#537CA3;fontColor=#173B61;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="metrics" value="&lt;b&gt;Compare paired outcomes&lt;/b&gt;&lt;br&gt;Independent human review pending" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#537CA3;fontColor=#173B61;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="310" y="642" width="460" height="61" as="geometry" />
         </mxCell>
         <mxCell id="value" value="&lt;b&gt;Research and product safety value&lt;/b&gt;&lt;br&gt;Identify risks and prioritize guardrail improvements" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F3EB;strokeColor=#63947B;fontColor=#255C40;fontFamily=Arial;fontSize=17;strokeWidth=1.5;" vertex="1" parent="1">

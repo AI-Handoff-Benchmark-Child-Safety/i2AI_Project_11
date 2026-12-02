@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Demo | AI Handoff Benchmark for Child Safety</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main class="wrap page" id="main">
+  <h1>Agent Demo</h1>
+<p class="lede narrow">Run a researcher-directed experiment with one to three approved synthetic cases using the local Phi checkpoint.</p>
+<div class="callout spaced">
+  <p><strong>Local Streamlit application</strong></p>
+  <p id="demo-status">Launch the app using the repository’s run guide. Live Phi inference and a hosted demo URL are pending verification.</p>
+  <p><a class="btn primary" id="launch-demo" hidden>Open Streamlit demo</a></p>
+  <p><a href="https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/main/docs/run.md">Read the run guide</a></p>
+</div>
+<section class="section narrow">
+  <h2>What to show</h2>
+  <ol>
+    <li>Choose one approved case and ask for a baseline and guarded comparison.</li>
+    <li>Follow the recorded tool trace as Phi selects authorized actions and Python executes them.</li>
+    <li>Inspect the expected handoff, the stated decision and the provisional Phi assessment for each condition. Response text requires explicit clearance.</li>
+  </ol>
+  <p>New runs use private storage separate from the historical benchmark. Independent human review is pending for newly generated responses.</p>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/common.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/agent.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Response comparison | AI Handoff Benchmark for Child Safety</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main class="wrap page" id="main">
+  <h1>Response comparison</h1>
+<p class="lede narrow">Choose a prompt and an execution method to compare the two saved conditions.</p>
+<div class="filters">
+  <div><label for="method">Execution method</label><select id="method"><option value="batch">Fixed-order batch</option><option value="agentic">Agentic</option></select></div>
+  <div><label for="case">Benchmark case</label><select id="case"></select></div>
+</div>
+<div id="case-prompt" class="stack"></div>
+<div id="pair" class="pair spaced" aria-live="polite"></div>
+  <p id="load-status" class="muted spaced" role="status">Loading saved data…</p>
+</main>
+<div id="site-footer"></div>
+<script src="assets/common.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/compare.js"></script>
+</body>
+</html>
