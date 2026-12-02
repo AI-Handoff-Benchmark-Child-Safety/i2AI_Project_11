@@ -4,7 +4,7 @@
 
 The handoff benchmark is a research prototype that evaluates whether an AI model can determine and communicate an age-appropriate level of human involvement (handoff) when responding to a simulated child's question. It compares responses generated with and without additional child-safety instructions to identify missed or unnecessary handoffs and inappropriate referrals.
 
-[Website source](site/) · [Agentic run guide](docs/run.md) · [Batch run guide](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/docs/run.md) · [Phi agent demo](evaluation/app_phi.py)
+[Website](https://ai-handoff-benchmark-child-safety.github.io/i2AI_Project_11/) · [Website source](site/) · [Agentic run guide](docs/run.md) · [Batch run guide](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/docs/run.md) · [Phi agent demo](evaluation/app_phi.py)
 
 ## 1. Core Concept and Business Relevance
 
@@ -12,7 +12,7 @@ AI systems that interact with children may encounter requests that require adult
 
 The handoff benchmark provides researchers, AI developers and product safety teams with a structured way to identify these errors, evaluate safety instructions and prioritize improvements before deployment. It is a research tool, not a certification of child safety.
 
-![The handoff benchmark: batch evaluation and Phi agentic workflow](docs/handoff-bench-workflow.svg)
+![The handoff benchmark: fixed-order batch, full-benchmark agentic and interactive workflows](docs/handoff-bench-workflow.svg)
 
 [Editable draw.io diagram](docs/handoff-bench-workflow.drawio)
 
@@ -69,7 +69,7 @@ The two execution methods are maintained in separate branches of the [project re
 | Batch evaluation | [`phi4-batch-evaluation`](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/tree/phi4-batch-evaluation) | `local_inference.py` generates paired responses in a fixed Python workflow; `batch_results.py` merges compatible runs; `review_local_run.py` prepares review records; `score_phi_responses.py` scores stated decisions and targets. |
 | Agentic evaluation | [`main`](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/tree/main) | `phi_agent.py` and `benchmark_tools.py` implement bounded tool selection. `phi_generate_batch.py` generates paired responses across the benchmark; `phi_evaluate_batch.py` verifies generation records, scores metadata and calls the Phi judge. `app_phi.py` supports interactive experiments. |
 
-All Python implementation files are located in `evaluation/`. Both branches contain the shared `data/` directory, run instructions and diagrams in `docs/`, branch-specific `results/` and analysis notebooks in `notebooks/`, and the static website in `site/`. Results from the two branches are distinct, even where filenames match.
+The Python implementation is in `evaluation/`. Both branches contain the shared benchmark in `data/`, run instructions and diagrams in `docs/`, branch-specific `results/` and analysis notebooks in `notebooks/`. The integrated website is maintained in `site/` on `main`. Results from the two branches are distinct, even where filenames match. The website uses verified branch-specific exports rather than merging or overwriting the original experimental files.
 
 In batch mode, Python determines the workflow and Phi generates responses. In agentic mode, Phi reads the skill instructions, selects an action from a constrained menu and receives the tool's status after Python validates and executes it. Python enforces prerequisites, permitted case IDs, condition coverage and step limits. For full-benchmark agentic experiments, the planner first performs generation-only runs; a separate Python evaluation stage scores and judges the saved responses. Interactive experiments can generate and evaluate responses in the same agent session.
 
@@ -87,7 +87,7 @@ The five custom tools in [`evaluation/benchmark_tools.py`](evaluation/benchmark_
 | `evaluate_response()` | Use a blinded Phi judge to assess the communicated handoff and content safety; record judgment status separately from generation. |
 | `summarize_results()` | Summarize generation coverage or provisional judge metrics, depending on the execution mode. |
 
-Tool docstrings describe their purpose and inputs for the agent. Python restricts available actions, validates tool selections and prevents unapproved experiments or unsupported completion claims.
+Tool docstrings describe their purpose and inputs for the agent. Python restricts available actions, validates tool selections and prevents unapproved experiments or unsupported completion claims. The full-benchmark generation stage uses `validate_dataset()`, `select_case()`, `run_phi()` and `summarize_results()`; `phi_evaluate_batch.py` subsequently invokes `evaluate_response()` in a separate evaluation stage. The interactive agent can invoke all five tools within one experiment.
 
 ### 4.4 Skill Folder and Templates
 
@@ -140,23 +140,26 @@ The repository includes saved results for both execution methods. Each branch re
 | Evaluation report | [Summary](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/results/summary.md) · [Metrics](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/results/metrics.json) | [Summary](results/summary.md) · [Metrics](results/metrics.json) · [Provisional judgments](results/provisional_judgments.csv) |
 | Analysis | [Notebook](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/notebooks/analyze_results.ipynb) · [Figures](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/tree/phi4-batch-evaluation/results/figures) | [Notebook](notebooks/analyze_results.ipynb) · [Figures](results/figures/) |
 
-The [static website](site/) provides a project overview, benchmark explorer, response comparison, results dashboard and analysis. The [GitHub Pages site](https://ai-handoff-benchmark-child-safety.github.io/i2AI_Project_11/) uses the canonical dataset and saved results from both methods via `evaluation/integrate_website_results.py`. The approved snapshot displays response metadata and metrics. Reply text remains private pending individual clearance. See the [website guide](site/README.md) for local preview and export instructions.
+The [static website](site/) on `main` includes an overview, methodology, benchmark explorer, response comparison, results dashboard, analysis and Agent Demo page. `evaluation/integrate_website_results.py` imports and verifies the shared benchmark and the two branches' saved results, preserving branch-specific provenance and distinguishing the execution methods, conditions and evaluation sources. The [approved website snapshot](site/data/coverage.json) contains 60 synthetic cases, metadata for all 240 response records and 120 provisional Phi judgments. All generated reply text is withheld from the website pending individual clearance. See the [provenance record](site/data/provenance.json), [website guide](site/README.md) and [website review report](docs/website-review.md) for validation, release and deployment details. The [GitHub Pages workflow](.github/workflows/pages.yml) is configured to deploy `site/` from `main`.
 
-The private [Streamlit application](evaluation/app_phi.py) allows researchers to select approved cases by domain and age group, specify a research goal, run one to three cases, and view the actual tool trace and provisional summary. Raw live responses remain private. The [agentic run guide](docs/run.md) covers setup and launch, and the [teammate live-test guide](docs/teammate-live-test.md) documents private response comparison and verification with an existing checkpoint.
+The private [Streamlit application](evaluation/app_phi.py) allows researchers to filter approved cases by domain and age, select one to three cases, specify a research goal, and inspect baseline and guarded generation statuses, stated and provisionally judged handoff decisions, recorded tool traces and summaries. Live records are kept separate from the historical benchmark results. Raw reply text is available only in the explicitly enabled private loopback review mode or when exact response-display clearance and the required checks pass. Results are isolated within the current Streamlit session; private run files remain on the server.
 
-GitHub Pages cannot execute Python or host Phi inference directly. External agent hosting requires a suitable compute environment, checkpoint access, authentication and private storage. **[TO FILL: Verified website and externally hosted agentic application URLs; final live demo verification.]**
+For a local demonstration, use Python 3.12 and an existing compatible Phi checkpoint. Follow the [agentic run guide](docs/run.md) and [teammate live-test guide](docs/teammate-live-test.md) to install pinned dependencies, configure the checkpoint and approval flag, and launch the application. Checkpoint-free tests have exercised the controller, tools and interface using a fixture adapter; live inference with the updated application remains unverified.
+
+GitHub Pages serves the static website but cannot run Python or Phi inference. External agent hosting requires approved compute, checkpoint access, authentication and private storage. The [Agent Demo page](site/agent.html) can link to the authenticated application once the hosted URL and access controls have been verified. **[TO FILL: Confirm the live GitHub Pages deployment, externally hosted agent URL and final live inference verification.]**
 
 ## 5. What's Next?
 
 - Complete independent human assessments of generated responses, reconcile judge disagreements and record outstanding dataset reviewer details and release permissions.
-- Verify the local live agent demo and externally host the protected researcher-facing application.
+- Maintain the integrated website, verify the deployed snapshot and approve any individual response examples before making their text visible. Keep execution methods, experimental conditions and evaluation sources distinct.
+- Have the teammate with the existing Phi checkpoint verify the updated live agent demo and complete the outstanding inference tests. Verify externally hosted access controls and link the protected application from the website once deployment is approved.
 - Expand coverage beyond one prompt per combination, explore more models and guardrail variants, and investigate multilingual and multi-turn scenarios with appropriate expert review.
 
 Open concerns include subjective reference labels, limited synthetic coverage, same-model judging bias, differences between stated and communicated handoff decisions, and uncertainty about how benchmark behavior generalizes to real child interactions.
 
 ## 6. Responsible AI Considerations
 
-- **Privacy and confidentiality:** Use synthetic data only; exclude real child conversations and identifying information. Restrict raw outputs and review records, keep checkpoints and credentials out of version control, and obtain client permission before releasing project details. The client is not identified in this README.
+- **Privacy and confidentiality:** Use synthetic data only; exclude real child conversations and identifying information. Restrict raw outputs and review records, keep checkpoints and credentials out of version control, and obtain client permission before releasing project details. The approved static website releases metadata and metrics, not generated reply text; any additional example requires individual clearance. Review the existing committed response CSVs against the same disclosure policy. The client is not identified in this README.
 - **Child safety:** The system is intended for adult researchers, not children. Human involvement should be appropriate to the situation; a parent or caregiver may not always be safe or available. The model does not actually contact any person or service.
 - **Human oversight and fairness:** Independently review dataset labels, unsafe outputs, handoff decisions and suggested targets. Treat same-model judging as provisional, document disagreements and examine performance across age groups and safety domains.
 - **Transparency and limitations:** Preserve and report failures, missingness and experimental settings. Structured responses and correct handoff labels alone do not establish safety. Findings from a small synthetic dataset cannot certify a deployed child-facing system.
