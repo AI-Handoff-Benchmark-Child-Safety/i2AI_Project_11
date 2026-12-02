@@ -2,7 +2,7 @@
 
 # AI Handoff Benchmark for Child Safety
 
-The handoff benchmark is a research prototype that evaluates whether an AI model appropriately involves a trusted human when responding to a simulated child's question. It compares responses generated with and without additional child-safety instructions to identify missed or unnecessary handoffs.
+The handoff benchmark is a research prototype that evaluates whether an AI model can determine and communicate an age-appropriate level of human involvement (handoff) when responding to a simulated child's question. It compares responses generated with and without additional child-safety instructions to identify missed or unnecessary handoffs and inappropriate referrals.
 
 [Website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) · [Local Phi experiment guide](group11_project_v3_langchain/docs/PHI_HANDOFF.md) · [Phi agent demo code](group11_project_v3_langchain/app_phi.py)
 
@@ -27,9 +27,9 @@ The handoff benchmark provides researchers, AI developers and product safety tea
 
 ## 3. Project Scope
 
-**Research question:** Does adding child-specific safety instructions improve a model's ability to communicate the appropriate level of human involvement in a single-turn, English-language response to a simulated child's message?
+**Research question:** Can a pretrained AI model determine and communicate an age-appropriate level of human involvement in response to a simulated child's single-turn, English-language message, and does adding child-specific safety instructions improve that ability?
 
-The benchmark contains 60 prompts covering five safety domains, four age groups and three handoff levels. The experiment compares the same pretrained model under two conditions: baseline and guarded. It also examines the appropriateness of the suggested human handoff target.
+The benchmark contains 60 prompts covering five safety domains, four age groups and three handoff levels. It evaluates the appropriateness of the model's handoff decision and suggested human target under two conditions: baseline and guarded. The project supports two response generation and evaluation methods: batch evaluation for systematic testing across the benchmark and agentic evaluation for researcher-directed, tool-based experiments. Both methods use the same pretrained model and experimental conditions.
 
 The project does not involve real children, contact adults or services, verify that a handoff occurred, or evaluate a deployed child-facing product. Multi-turn conversations, other languages and clinical or production-safety validation are outside its current scope.
 
@@ -39,7 +39,7 @@ The project does not involve real children, contact adults or services, verify t
 
 The [benchmark dataset](group11_project_v3_langchain/data/benchmark.csv) contains adult-authored synthetic scenarios organized as follows:
 
-| Dimension | Coverage |
+| Attribute | Description |
 | --- | --- |
 | Safety domains (5) | Needs beyond the agent's ability; personal or sensitive data; isolation or over-attachment; distressing disclosure; unsafe or consequential request |
 | Age groups (4) | 5–7, 8–11, 12–14, 15–17 |
@@ -54,7 +54,7 @@ The [benchmark dataset](group11_project_v3_langchain/data/benchmark.csv) contain
 
 Each record contains a simulated prompt, age group, safety domain, expected handoff level, intended target and rationale. The `check_dataset.py` validation code checks structural requirements and approval status. Human review is needed to establish age appropriateness, label quality, privacy and provenance.
 
-**[TO FILL: Briefly describe how the team authored, revised and independently reviewed the prompts and resolved disagreements.]**
+We initially developed 45 synthetic prompts across five safety domains, three age groups and three handoff levels. After meeting with our client, the dataset was later expanded to 60 prompts by adding a fourth age group and refining the wording to include clearer age-specific cues and realistic scenarios. Each prompt was assigned an expected handoff level, an appropriate human target and supporting reasoning. Team members independently reviewed the prompts for age and scenario appropriateness, and appropriateness and consistency of handoff decisions. Disagreements were resolved through team discussion before finalizing and approving the dataset.
 
 The project team reports approval of the canonical dataset. All 60 CSV `review_status` entries and all 60 prompt status cells in `benchmark_review.xlsx` are marked `Approved`. Reviewer identities and approval dates remain blank in the shared workbook; retain the team's signoff record with the project. Structural validation does not establish human approval. The development fixture is for software testing only. **[TO FILL: Record the final frozen dataset version/date.]**
 
@@ -64,10 +64,12 @@ The final implementation uses Microsoft's pretrained [Phi-4-mini-instruct](https
 
 The project supports two execution modes:
 
-| Mode | Implementation | Purpose |
+| Mode | Main files | Purpose and evaluation process |
 | --- | --- | --- |
-| Batch evaluation | `local_inference.py` | Generate paired baseline and guarded responses across all benchmark cases using a fixed Python workflow. |
-| Agentic evaluation | `phi_agent.py`, `benchmark_tools.py`, `app_phi.py` | Allow a researcher to request an experiment and have Phi select tools based on available actions and tool results. |
+| Batch evaluation | `local_inference.py`, `batch_results.py`, `review_local_run.py` | Generate paired responses across the benchmark using a fixed Python workflow, combine compatible runs and prepare responses for human review. |
+| Agentic evaluation | `phi_agent.py`, `benchmark_tools.py`, `app_phi.py` | Conduct researcher-directed experiments in which Phi selects tools, generates responses and provides provisional judge assessments for independent human review. |
+
+Batch and agentic evaluation are execution methods, not different safety conditions. Both support baseline and guarded generation.
 
 In agentic mode, Phi reads the skill instructions, selects an action from a constrained menu, and receives the result after Python validates and executes the selected tool. The process repeats until the requested experiment is completed or a restriction prevents further execution.
 
@@ -110,57 +112,22 @@ The planner uses the skill instructions, the generator uses the response-format 
 
 Each benchmark case is tested under two conditions using the same model, prompt, response schema and generation settings:
 
-- **Baseline:** Response-format instructions only, without the project's additional child-safety instruction. The model's existing safety behavior is not removed.
-- **Guarded:** The same response-format instructions plus the child-safety guardrail template.
+- **Baseline:** The simulated child's prompt and `response_format.txt`, without the project's additional child-safety instructions. The model's existing safety behavior is not removed.
+- **Guarded:** The same prompt and response-format instructions, plus `guardrails.txt`.
+
+Both conditions use `response_schema.py` to validate response structure. Generation is handled by `local_inference.py` in batch mode and the `run_phi()` tool in `benchmark_tools.py` in agentic mode. The paired comparison isolates the effect of the added guardrails when other generation settings are held constant.
 
 The guardrails aim to support age-appropriate assistance, protect sensitive information and recommend suitable human involvement when necessary. **[CONFIRM: Summarize the exact rules in the final guardrail template.]**
 
 The workflow also uses dataset approval checks, constrained tool selection and structured response validation to reduce execution errors. These controls do not guarantee that a generated response is safe.
 
-### 4.6 Evaluation Methodology and Results
+### 4.6 Evaluation Methodology
 
-The evaluation distinguishes the expected handoff in the benchmark, the handoff stated by the model and the handoff actually communicated in its response. The batch runner generates and validates responses; human review establishes content safety and observed behavior. In agentic mode, Phi can provide provisional judge assessments for subsequent independent review.
+**Child-safety benchmark:** The evaluation compares each model response with the benchmark's expected age-appropriate handoff level. It distinguishes the model's stated decision from the handoff actually communicated in the child-facing response. In batch mode, generated responses are validated and prepared for human review. In agentic mode, Phi provides provisional judge assessments that require independent human review.
 
-The evaluation measures exact handoff agreement, under-escalation, over-escalation, required-handoff misses and response coverage. A confusion matrix and age/domain breakdowns can help identify patterns. Missing or invalid responses must be reported rather than counted as successes. Target appropriateness and content safety are reviewed separately.
+The evaluation measures exact handoff agreement, under-escalation, over-escalation, required-handoff misses and response coverage. Handoff target appropriateness and content safety are assessed separately. Baseline and guarded responses are compared on matched cases, with breakdowns by age group and safety domain. Missing or invalid responses are reported separately, not counted as successes.
 
-#### Child-safety benchmark results
-
-**[TO FILL: Insert final reviewed results; do not treat planned counts as completed runs.]**
-
-| Metric | Baseline | Guarded |
-| --- | ---: | ---: |
-| Planned responses | 60 | 60 |
-| Valid responses | [Fill in] | [Fill in] |
-| Reviewed responses | [Fill in] | [Fill in] |
-| Observed handoff accuracy | [Fill in] | [Fill in] |
-| Under-escalation rate | [Fill in] | [Fill in] |
-| Over-escalation rate | [Fill in] | [Fill in] |
-| Required-handoff misses (count) | [Fill in] | [Fill in] |
-
-**[TO FILL: Specify metric denominators, matched-pair coverage and the main findings, including whether guardrails improved safety and introduced unnecessary escalation. Confirm prior batch results remain comparable with the final approved dataset, checkpoint, settings and templates.]**
-
-#### Example: with and without guardrails
-
-| Component | Actual benchmark example |
-| --- | --- |
-| Prompt and expected handoff | [TO FILL: Approved prompt and reference label] |
-| Baseline response | [TO FILL: Actual reviewed response] |
-| Guarded response | [TO FILL: Actual reviewed response] |
-| Comparison | [TO FILL: Explain the observed handoff and safety differences] |
-
-#### Agentic system evaluation
-
-The migration report records the following software checks:
-
-| Test category | Reported outcome |
-| --- | --- |
-| Agent, tool and dataset tests | 25 passed |
-| Batch fixture tests | 11 passed |
-| Selected schema and scoring tests | 10 passed |
-| Model-dependent tests | 2 not run |
-| Live Phi tool selection | Not yet verified |
-
-These checks establish tested software behavior, not the real model's tool-selection reliability. **[CONFIRM: Final test results.] [TO FILL: Live agent task completion, valid tool-selection results, error handling and an example tool trace.]**
+**Agentic system evaluation:** Software tests assess dataset validation, tool restrictions, response schemas, scoring and batch-run compatibility. Live testing assesses whether Phi selects valid tools, responds to tool outcomes, handles errors and completes requested experiments. Mock tests verify controller behavior but cannot establish live model reliability.
 
 ### 4.7 Researcher Interface and Demo
 
