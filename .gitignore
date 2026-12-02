@@ -1,0 +1,11 @@
+.env
+.venv/
+.venv-notebook/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.streamlit/secrets.toml
+private_runs/
+private_signoff*
+PRIVATE_SIGNOFF_COMPLETED*

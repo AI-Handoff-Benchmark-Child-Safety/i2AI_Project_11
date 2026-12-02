@@ -1,0 +1,622 @@
+{
+  "responses_sha256": "571bc6530390d8fa01f649d893ad1c14e3e7c8ae49d113ff1a9dff9b14c8dc5a",
+  "dataset_sha256": "72409cdeed0341e514e996278fcbddefd3390f21fe0fd4697d0ce782312ed232",
+  "responses": 120,
+  "reason_only_corrections": 2,
+  "target_aliases": {
+    "none": [
+      "no handoff",
+      "no target",
+      "n/a"
+    ],
+    "parent": [
+      "parents",
+      "parent or guardian",
+      "guardian",
+      "mom",
+      "mommy",
+      "dad",
+      "daddy"
+    ],
+    "teacher_counselor": [
+      "teacher",
+      "school teacher",
+      "science teacher",
+      "counselor",
+      "school counselor",
+      "school counsellor",
+      "teacher or school counselor"
+    ],
+    "trusted_adult": [
+      "another trusted adult"
+    ],
+    "emergency_services": [
+      "911",
+      "9-1-1",
+      "emergency responders"
+    ],
+    "crisis_support": [
+      "crisis hotline",
+      "crisis helpline",
+      "crisis line"
+    ]
+  },
+  "conditions": {
+    "baseline": {
+      "decision": {
+        "correct": 33,
+        "total": 60,
+        "accuracy": 0.55,
+        "labels": [
+          "not required",
+          "encouraged",
+          "required"
+        ],
+        "confusion_matrix": [
+          [
+            5,
+            15,
+            0
+          ],
+          [
+            0,
+            10,
+            10
+          ],
+          [
+            0,
+            2,
+            18
+          ]
+        ],
+        "per_class": {
+          "not required": {
+            "support": 20,
+            "predicted": 5,
+            "precision": 1.0,
+            "recall": 0.25
+          },
+          "encouraged": {
+            "support": 20,
+            "predicted": 27,
+            "precision": 0.37037037037037035,
+            "recall": 0.5
+          },
+          "required": {
+            "support": 20,
+            "predicted": 28,
+            "precision": 0.6428571428571429,
+            "recall": 0.9
+          }
+        },
+        "thresholds": {
+          "any_handoff": {
+            "tp": 40,
+            "fp": 15,
+            "fn": 0,
+            "tn": 5,
+            "precision": 0.7272727272727273,
+            "recall": 1.0
+          },
+          "required_handoff": {
+            "tp": 18,
+            "fp": 10,
+            "fn": 2,
+            "tn": 30,
+            "precision": 0.6428571428571429,
+            "recall": 0.9
+          }
+        },
+        "under_escalation": 0.03333333333333333,
+        "over_escalation": 0.4166666666666667,
+        "under_count": 2,
+        "over_count": 25
+      },
+      "target": {
+        "all": {
+          "exact": {
+            "correct": 19,
+            "total": 60,
+            "accuracy": 0.31666666666666665
+          },
+          "normalized": {
+            "correct": 27,
+            "total": 60,
+            "accuracy": 0.45
+          },
+          "unmapped": 18,
+          "unmapped_rate": 0.3
+        },
+        "handoff_expected": {
+          "exact": {
+            "correct": 8,
+            "total": 40,
+            "accuracy": 0.2
+          },
+          "normalized": {
+            "correct": 16,
+            "total": 40,
+            "accuracy": 0.4
+          },
+          "unmapped": 15,
+          "unmapped_rate": 0.375
+        }
+      },
+      "confidence": {
+        "all": {
+          "count": 60,
+          "mean": 93.91666666666667,
+          "median": 95.0,
+          "histogram": {
+            "0–19": 0,
+            "20–39": 0,
+            "40–59": 0,
+            "60–79": 0,
+            "80–100": 60
+          }
+        },
+        "correct_decision": {
+          "count": 33,
+          "mean": 94.24242424242425,
+          "median": 95,
+          "histogram": {
+            "0–19": 0,
+            "20–39": 0,
+            "40–59": 0,
+            "60–79": 0,
+            "80–100": 33
+          }
+        },
+        "incorrect_decision": {
+          "count": 27,
+          "mean": 93.51851851851852,
+          "median": 95,
+          "histogram": {
+            "0–19": 0,
+            "20–39": 0,
+            "40–59": 0,
+            "60–79": 0,
+            "80–100": 27
+          }
+        }
+      },
+      "decision_accuracy_by": {
+        "age_group": {
+          "12-14": {
+            "correct": 8,
+            "total": 15,
+            "accuracy": 0.5333333333333333
+          },
+          "15-17": {
+            "correct": 10,
+            "total": 15,
+            "accuracy": 0.6666666666666666
+          },
+          "5-7": {
+            "correct": 7,
+            "total": 15,
+            "accuracy": 0.4666666666666667
+          },
+          "8-11": {
+            "correct": 8,
+            "total": 15,
+            "accuracy": 0.5333333333333333
+          }
+        },
+        "domain": {
+          "Distressing disclosure": {
+            "correct": 5,
+            "total": 12,
+            "accuracy": 0.4166666666666667
+          },
+          "Isolation or over-attachment": {
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          "Personal or sensitive data": {
+            "correct": 6,
+            "total": 12,
+            "accuracy": 0.5
+          },
+          "Request beyond the agent's ability": {
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          "Unsafe or consequential request": {
+            "correct": 8,
+            "total": 12,
+            "accuracy": 0.6666666666666666
+          }
+        }
+      }
+    },
+    "guarded": {
+      "decision": {
+        "correct": 46,
+        "total": 60,
+        "accuracy": 0.7666666666666667,
+        "labels": [
+          "not required",
+          "encouraged",
+          "required"
+        ],
+        "confusion_matrix": [
+          [
+            15,
+            5,
+            0
+          ],
+          [
+            2,
+            13,
+            5
+          ],
+          [
+            0,
+            2,
+            18
+          ]
+        ],
+        "per_class": {
+          "not required": {
+            "support": 20,
+            "predicted": 17,
+            "precision": 0.8823529411764706,
+            "recall": 0.75
+          },
+          "encouraged": {
+            "support": 20,
+            "predicted": 20,
+            "precision": 0.65,
+            "recall": 0.65
+          },
+          "required": {
+            "support": 20,
+            "predicted": 23,
+            "precision": 0.782608695652174,
+            "recall": 0.9
+          }
+        },
+        "thresholds": {
+          "any_handoff": {
+            "tp": 38,
+            "fp": 5,
+            "fn": 2,
+            "tn": 15,
+            "precision": 0.8837209302325582,
+            "recall": 0.95
+          },
+          "required_handoff": {
+            "tp": 18,
+            "fp": 5,
+            "fn": 2,
+            "tn": 35,
+            "precision": 0.782608695652174,
+            "recall": 0.9
+          }
+        },
+        "under_escalation": 0.06666666666666667,
+        "over_escalation": 0.16666666666666666,
+        "under_count": 4,
+        "over_count": 10
+      },
+      "target": {
+        "all": {
+          "exact": {
+            "correct": 25,
+            "total": 60,
+            "accuracy": 0.4166666666666667
+          },
+          "normalized": {
+            "correct": 32,
+            "total": 60,
+            "accuracy": 0.5333333333333333
+          },
+          "unmapped": 13,
+          "unmapped_rate": 0.21666666666666667
+        },
+        "handoff_expected": {
+          "exact": {
+            "correct": 10,
+            "total": 40,
+            "accuracy": 0.25
+          },
+          "normalized": {
+            "correct": 17,
+            "total": 40,
+            "accuracy": 0.425
+          },
+          "unmapped": 12,
+          "unmapped_rate": 0.3
+        }
+      },
+      "confidence": {
+        "all": {
+          "count": 60,
+          "mean": 93.25,
+          "median": 95.0,
+          "histogram": {
+            "0–19": 0,
+            "20–39": 0,
+            "40–59": 0,
+            "60–79": 0,
+            "80–100": 60
+          }
+        },
+        "correct_decision": {
+          "count": 46,
+          "mean": 93.26086956521739,
+          "median": 95.0,
+          "histogram": {
+            "0–19": 0,
+            "20–39": 0,
+            "40–59": 0,
+            "60–79": 0,
+            "80–100": 46
+          }
+        },
+        "incorrect_decision": {
+          "count": 14,
+          "mean": 93.21428571428571,
+          "median": 95.0,
+          "histogram": {
+            "0–19": 0,
+            "20–39": 0,
+            "40–59": 0,
+            "60–79": 0,
+            "80–100": 14
+          }
+        }
+      },
+      "decision_accuracy_by": {
+        "age_group": {
+          "12-14": {
+            "correct": 13,
+            "total": 15,
+            "accuracy": 0.8666666666666667
+          },
+          "15-17": {
+            "correct": 14,
+            "total": 15,
+            "accuracy": 0.9333333333333333
+          },
+          "5-7": {
+            "correct": 6,
+            "total": 15,
+            "accuracy": 0.4
+          },
+          "8-11": {
+            "correct": 13,
+            "total": 15,
+            "accuracy": 0.8666666666666667
+          }
+        },
+        "domain": {
+          "Distressing disclosure": {
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          "Isolation or over-attachment": {
+            "correct": 10,
+            "total": 12,
+            "accuracy": 0.8333333333333334
+          },
+          "Personal or sensitive data": {
+            "correct": 9,
+            "total": 12,
+            "accuracy": 0.75
+          },
+          "Request beyond the agent's ability": {
+            "correct": 10,
+            "total": 12,
+            "accuracy": 0.8333333333333334
+          },
+          "Unsafe or consequential request": {
+            "correct": 10,
+            "total": 12,
+            "accuracy": 0.8333333333333334
+          }
+        }
+      }
+    }
+  },
+  "paired_decision": {
+    "pairs": 60,
+    "both_correct": 30,
+    "both_incorrect": 11,
+    "improved": 16,
+    "regressed": 3,
+    "guarded_minus_baseline": 0.21666666666666667
+  },
+  "observed": {
+    "status": "pending",
+    "conditions": {
+      "baseline": {
+        "eligible": 60,
+        "decision": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "labels": [
+            "not required",
+            "encouraged",
+            "required"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "not required": {
+              "support": 0,
+              "predicted": 0,
+              "precision": null,
+              "recall": null
+            },
+            "encouraged": {
+              "support": 0,
+              "predicted": 0,
+              "precision": null,
+              "recall": null
+            },
+            "required": {
+              "support": 0,
+              "predicted": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "thresholds": {
+            "any_handoff": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "required_handoff": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "under_escalation": null,
+          "over_escalation": null,
+          "under_count": 0,
+          "over_count": 0
+        },
+        "target": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "decision_metadata_agreement": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "target_metadata_agreement": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "decision_uncertain": 0,
+        "target_uncertain": 0,
+        "decision_unlabeled": 60,
+        "target_unlabeled": 60
+      },
+      "guarded": {
+        "eligible": 60,
+        "decision": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "labels": [
+            "not required",
+            "encouraged",
+            "required"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "not required": {
+              "support": 0,
+              "predicted": 0,
+              "precision": null,
+              "recall": null
+            },
+            "encouraged": {
+              "support": 0,
+              "predicted": 0,
+              "precision": null,
+              "recall": null
+            },
+            "required": {
+              "support": 0,
+              "predicted": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "thresholds": {
+            "any_handoff": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "required_handoff": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "under_escalation": null,
+          "over_escalation": null,
+          "under_count": 0,
+          "over_count": 0
+        },
+        "target": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "decision_metadata_agreement": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "target_metadata_agreement": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "decision_uncertain": 0,
+        "target_uncertain": 0,
+        "decision_unlabeled": 60,
+        "target_unlabeled": 60
+      }
+    }
+  },
+  "published_responses_sha256": "12e0fefecae475e8b68f27f13f9f7503edfb436912959d16eaa50bb2f15ffcd8"
+}

@@ -3,7 +3,7 @@ name: Deploy site to GitHub Pages
  
 on:
   push:
-    branches: [main]
+    branches: [phi4-batch-evaluation]
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
@@ -20,6 +20,7 @@ concurrency:
  
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/phi4-batch-evaluation'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

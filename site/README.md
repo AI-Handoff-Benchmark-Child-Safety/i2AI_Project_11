@@ -12,8 +12,6 @@ Pages follow the story in this order (the header nav and the Previous/Next butto
 | 4 | Results | `results.html` | Headline tiles, breakdown tabs (Domain / Age / Guardrail / Model), expandable rows, confusion matrix |
 | 5 | Analysis | `analysis.html` | What the results suggest (per research question), limitations, how to improve |
 
-`compare.html` (arena-style pairs) is no longer in the navigation. The file is kept in case you want it back; add it to `nav` in `assets/common.js`, or delete it.
-
 Files live in `assets/` (`style.css`, `common.js`, `data.js`) and `data/` (`benchmark.json`, `benchmark.csv`).
 
 ## Data
