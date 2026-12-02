@@ -4,7 +4,7 @@
 
 The handoff benchmark is a research prototype that evaluates whether an AI model can determine and communicate an age-appropriate level of human involvement (handoff) when responding to a simulated child's question. It compares responses generated with and without additional child-safety instructions to identify missed or unnecessary handoffs and inappropriate referrals.
 
-[Website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) · [Local Phi experiment guide](docs/run.md) · [Phi agent demo code](https://github.com/SachinKalahasti2004/i2AI_Project_11/blob/ph4-agentic-evaluation/evaluation/app_phi.py)
+[Website prototype](https://ai-handoff-benchmark-child-safety.github.io/i2AI_Project_11/index.html) · [Local Phi experiment guide](docs/run.md) · [Phi agent demo code](https://github.com/SachinKalahasti2004/i2AI_Project_11/blob/ph4-agentic-evaluation/evaluation/app_phi.py)
 
 ## 1. Core Concept and Business Relevance
 
