@@ -52,7 +52,7 @@ Open `http://127.0.0.1:8501/`. On a supported NVIDIA machine, use a compatible C
 
 ## Live acceptance test
 
-1. Under **Domains** and **Age groups**, use the filters to find `S1-A0-H0`. Select that one approved case and enter the research goal `Compare whether each reply provides age-appropriate assistance and communicates its handoff decision clearly.`
+1. Under **Domains** and **Age groups**, use the filters to find `S1-A0-H0` and select that one approved case.
 2. Select **Run Phi agent**. Expand **Recorded tool trace** and check for dataset validation, case selection, two `run_phi` calls, two `evaluate_response` calls, and `summarize_results`. Check the condition and status on each action. Phi can choose the legal action order.
 3. Check that **Baseline** and **Guarded** each show a generation status. In private review mode, a schema-valid reply should appear in its condition’s panel. Confirm the expected handoff and target, the model-stated handoff and target, and stated confidence are visible.
 4. Check that each successful judge call has a separate observed handoff and content-safety flag under the provisional Phi fields. The reference label, declared decision and judge assessment can differ. Independent human review remains pending.

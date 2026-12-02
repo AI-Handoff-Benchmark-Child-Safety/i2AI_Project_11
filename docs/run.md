@@ -27,7 +27,7 @@ python evaluation/phi_agent.py --checkpoint "$PHI_CHECKPOINT" \
   --ids S3-A2-H2 --approved-synthetic
 ```
 
-In Streamlit, filter by age or domain, select one to three cases, and submit a research goal. The comparison and recorded tool statuses stay in the current browser session. The demo writes private artifacts under `evaluation/private_runs/phi-agent/` by default. Set `PHI_RUN_ROOT` to a service-owned private directory to override this location. See the [website and hosting guide](../site/README.md) for response clearance and authenticated hosting.
+In Streamlit, filter by age or domain, select one to three cases, and click **Run Phi agent** to compare baseline and guarded responses. The comparison and recorded tool statuses stay in the current browser session. The demo writes private artifacts under `evaluation/private_runs/phi-agent/` by default. Set `PHI_RUN_ROOT` to a service-owned private directory to override this location. See the [website and hosting guide](../site/README.md) for response clearance and authenticated hosting.
 
 Phi chooses from the validated actions supplied by the Python host. The planner, response generator, and judge use separate contexts. Judge scores are provisional and require independent human review.
 
