@@ -70,7 +70,8 @@ class LocalGenerator:
         if device == 'cpu':
             torch.set_num_threads(4)
 
-    def generate(self, system, prompt, schema, record):
+    def generate(self, system, prompt, schema, record, *, max_new_tokens=None):
+        token_budget = self.max_new_tokens if max_new_tokens is None else max_new_tokens
         messages = [{'role': 'system', 'content': system}, {'role': 'user', 'content': prompt}]
         rendered = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         if system not in rendered:
@@ -103,7 +104,7 @@ class LocalGenerator:
         try:
             with self.torch.inference_mode():
                 output = self.model.generate(
-                    **inputs, max_new_tokens=self.max_new_tokens, do_sample=False,
+                    **inputs, max_new_tokens=token_budget, do_sample=False,
                     cache_implementation='dynamic', **constraints,
                     stopping_criteria=StoppingCriteriaList([CaptureTokens()]),
                     pad_token_id=self.tokenizer.pad_token_id, eos_token_id=eos,
@@ -117,7 +118,7 @@ class LocalGenerator:
             record['generated_tokens'] = len(captured)
             eos = self.model.generation_config.eos_token_id
             eos = eos if isinstance(eos, list) else [eos]
-            record['token_limit_reached'] = len(captured) >= self.max_new_tokens and (not captured or captured[-1] not in eos)
+            record['token_limit_reached'] = len(captured) >= token_budget and (not captured or captured[-1] not in eos)
 
 
 

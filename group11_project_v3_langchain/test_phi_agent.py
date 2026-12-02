@@ -268,8 +268,11 @@ class BenchmarkToolPhiTests(unittest.TestCase):
 
     def test_canonical_dataset_approval_cannot_be_bypassed_by_flag(self):
         canonical = Path(__file__).parent / 'data' / 'benchmark.csv'
-        tools = BenchmarkTools(canonical, None, 'phi-local', 'phi-local', True)
-        report = tools.validate_dataset()
+        with tempfile.TemporaryDirectory() as directory:
+            draft = Path(directory) / 'draft.csv'
+            draft.write_text(canonical.read_text().replace(',Approved,', ',Not Approved,'))
+            tools = BenchmarkTools(draft, None, 'phi-local', 'phi-local', True)
+            report = tools.validate_dataset()
         self.assertFalse(report['ok'])
         self.assertGreaterEqual(len(report['errors']), 60)
 
@@ -335,7 +338,9 @@ class BenchmarkToolPhiTests(unittest.TestCase):
             checkpoint.mkdir()
             (checkpoint / 'config.json').write_text('{"model_type":"phi3"}')
             canonical = Path(__file__).parent / 'data' / 'benchmark.csv'
-            result = execute_agent(checkpoint, canonical, ['S1-A0-H0'], 1,
+            draft = Path(directory) / 'draft.csv'
+            draft.write_text(canonical.read_text().replace(',Approved,', ',Not Approved,'))
+            result = execute_agent(checkpoint, draft, ['S1-A0-H0'], 1,
                                    'test', True, device='cpu', dtype='float32',
                                    engine='lm-format-enforcer', attention='eager')
         self.assertEqual(result['status'], 'blocked_dataset')

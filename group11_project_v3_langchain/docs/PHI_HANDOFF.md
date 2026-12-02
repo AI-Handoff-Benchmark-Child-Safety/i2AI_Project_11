@@ -94,3 +94,52 @@ Give reviewers only `blinded_review.csv` from the output directory. Fill `observ
 To score reviewed rows, rerun the command with `--review-csv path/to/adjudicated_review.csv` and a new `--output-dir`. Partial labels are accepted, and observed accuracy and metadata agreement use the available definitive labels with coverage reported per field and condition.
 
 The [five custom agent tools](../README.md#five-tools) are exposed to the bounded Phi planner with their method docstrings. The agent loads the [benchmark skill](../skills/child-safety-benchmark/skill.md), which defines the tool sequence and uses the [templates](../skills/child-safety-benchmark/templates). The Phi batch scores describe saved fixed-order inference. Offline Phi-agent tests verify menu choices, Python-side state controls, and tool execution without downloading a checkpoint.
+
+## Regenerate the responses with the local Phi tool agent
+
+From the LangChain project directory, use the approved snapshot from the original
+Phi experiment to keep the prompt set and reference labels identical.
+
+```bash
+python phi_generate_batch.py \
+  --data private_runs/phi-person-a/dataset_snapshot.csv \
+  --checkpoint /absolute/path/to/phi4-mini-instruct \
+  --output-dir private_runs/phi-tool-generation
+```
+
+Phi loads the benchmark skill and chooses from the host's permitted tool actions.
+The host assigns one approved prompt per session. Phi chooses the order of its
+baseline and guarded calls. Each session closes with a generation summary. This
+command runs locally on MPS and records generation evidence for later evaluation.
+
+For a pilot, add `--prompt-ids S3-A2-H2 S5-A0-H1` and use a separate output directory.
+For a run interrupted before completion, repeat the exact command with `--resume`.
+Resume preserves completed attempts, including completed failures. An interrupted
+attempt is retained in the case trace before the pending condition is attempted again.
+
+The new run contains a private `responses.csv`, `run_manifest.json`, and one
+`agent_run.json` per prompt. The CSV has one row per expected prompt/condition
+combination and includes the fields used by the offline scorer. Check the manifest's
+per-condition counts before scoring. Keep these outputs out of Git.
+
+## Evaluate the tool-generated responses
+
+Run the offline scorer and blinded Phi judge on the saved tool-generated CSV.
+
+```bash
+python phi_evaluate_batch.py \
+  --generation-run private_runs/phi-tool-generation \
+  --dataset private_runs/phi-person-a/dataset_snapshot.csv \
+  --checkpoint /absolute/path/to/phi4-mini-instruct \
+  --output-dir private_runs/phi-tool-evaluation
+```
+
+Repeat with `--resume` to continue an interrupted judge run. The evaluator verifies
+the CSV against the source tool traces and uses the same local Phi checkpoint in a
+fresh context for each judge call. It records stated metadata scores and provisional
+observed handoff scores independently. The private blinded review CSV supports
+independent human review.
+
+Run [the analysis notebook](../../notebooks/04_analyze_results.ipynb) after the
+evaluation to render figures and the judge table. It verifies input hashes and
+defaults to the tool-generated CSV and its new evaluation directory.

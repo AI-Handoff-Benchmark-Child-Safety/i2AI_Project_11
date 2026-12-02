@@ -243,13 +243,23 @@ class BenchmarkTools:
                 'independent_review_required': True,
                 'needs_human_review': r.get('needs_human_review', True)}
 
-    def summarize_results(self):
+    def summarize_results(self, generation_only=False):
         """Summarize recorded runs by condition. Report attempted, scored, missing,
         exact-match accuracy, three-class confusion matrix, under/over-escalation and
         required-handoff miss rate. Also report matched-pair accuracy for cases scored
         in both conditions, so missing results do not distort comparisons. Do not claim
         child safety is proven. Return provisional metrics only; no website publication.
+        In generation-only mode, report response coverage and validation statuses
+        after both conditions have been attempted. No quality scores are computed.
         """
+        if generation_only:
+            by_condition = {}
+            for condition in CONDITIONS:
+                row = self.runs.get((self.active, condition))
+                if not row or row['generation_status'] in {'pending', 'interrupted'}:
+                    raise ValueError('Attempt both conditions before summarizing generation')
+                by_condition[condition] = row['generation_status']
+            return {'prompt_id': self.active, 'generation_status': by_condition}
         if not self.runs or any(not r['evaluated'] for r in self.runs.values()):
             raise ValueError('Finish evaluating all started runs first')
         if self.active and any((self.active, c) not in self.runs for c in CONDITIONS):
