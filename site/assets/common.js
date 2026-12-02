@@ -37,6 +37,7 @@
           </nav>
         </div>
       </header>
+      <div class="note-bar"><div class="wrap">This prototype uses illustrative prompts and mock results. <a href="https://github.com/SachinKalahasti2004/i2AI_Project_11/tree/phi4-batch-evaluation/results">Batch results</a> · <a href="https://github.com/SachinKalahasti2004/i2AI_Project_11/tree/ph4-agentic-evaluation/results">Agentic results</a></div></div>
       <div class="note-bar"><div class="wrap">Content note: includes synthetic scenarios about distress, harm and unsafe requests. A research resource for adults, not a service for children.</div></div>`;
     const idx = nav.findIndex(([href]) => href === here);
     const pg = document.getElementById("pager");

@@ -4,7 +4,7 @@
 
 The handoff benchmark is a research prototype that evaluates whether an AI model can determine and communicate an age-appropriate level of human involvement (handoff) when responding to a simulated child's question. It compares responses generated with and without additional child-safety instructions to identify missed or unnecessary handoffs and inappropriate referrals.
 
-[Website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) · [Local Phi experiment guide](group11_project_v3_langchain/docs/PHI_HANDOFF.md) · [Phi agent demo code](group11_project_v3_langchain/app_phi.py)
+[Website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) · [Local Phi experiment guide](docs/run.md) · [Phi agent demo code](https://github.com/SachinKalahasti2004/i2AI_Project_11/blob/ph4-agentic-evaluation/evaluation/app_phi.py)
 
 ## 1. Core Concept and Business Relevance
 
@@ -37,7 +37,7 @@ The project does not involve real children, contact adults or services, verify t
 
 ### 4.1 Benchmark Dataset and Data Quality
 
-The [benchmark dataset](group11_project_v3_langchain/data/benchmark.csv) contains adult-authored synthetic scenarios organized as follows:
+The [benchmark dataset](data/benchmark.csv) contains adult-authored synthetic scenarios organized as follows:
 
 | Attribute | Description |
 | --- | --- |
@@ -95,7 +95,7 @@ Tool docstrings describe their purpose and inputs for the agent. Python restrict
 
 ### 4.4 Skill Folder and Templates
 
-The [skill folder](group11_project_v3_langchain/skills/child-safety-benchmark/) contains reusable instructions and templates for conducting the experiment consistently.
+The [skill folder](evaluation/skills/child-safety-benchmark/) contains reusable instructions and templates for conducting the experiment consistently.
 
 | Component | Purpose |
 | --- | --- |
@@ -135,7 +135,7 @@ The [website prototype](https://sachinkalahasti2004.github.io/i2AI_Project_11/) 
 
 The new `app_phi.py` Streamlit interface connects researchers to the local Phi agent. The existing full-benchmark runner remains available separately.
 
-**[TO FILL: Verified externally hosted agentic application URL and current website functionality.]** See the [Phi handoff guide](group11_project_v3_langchain/docs/PHI_HANDOFF.md) and **[TO FILL: link to final agent launch instructions]** for execution details.
+**[TO FILL: Verified externally hosted agentic application URL and current website functionality.]** See the [Phi handoff guide](docs/run.md) and **[TO FILL: link to final agent launch instructions]** for execution details.
 
 ## 5. What's Next?
 
