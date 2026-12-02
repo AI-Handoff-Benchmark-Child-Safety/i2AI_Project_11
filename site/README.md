@@ -9,7 +9,7 @@ python3.12 -m http.server 8000 --bind 127.0.0.1 --directory site
 open http://127.0.0.1:8000/
 ```
 
-The local review build contains the canonical synthetic prompts and verified saved results. The comparison uses saved metadata and shows response text only when the exact example has clearance. The course instructions require client permission before sharing project details outside the project, TA and instructor.
+The approved website snapshot contains the canonical synthetic prompts and verified saved results. The comparison uses saved metadata and shows response text only when the exact example has clearance. The course instructions require client permission before sharing project details outside the project, TA and instructor.
 
 ## Rebuild the data
 

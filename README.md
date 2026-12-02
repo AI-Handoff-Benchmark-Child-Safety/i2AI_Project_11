@@ -140,7 +140,7 @@ The repository includes saved results for both execution methods. Each branch re
 | Evaluation report | [Summary](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/results/summary.md) · [Metrics](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/results/metrics.json) | [Summary](results/summary.md) · [Metrics](results/metrics.json) · [Provisional judgments](results/provisional_judgments.csv) |
 | Analysis | [Notebook](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/notebooks/analyze_results.ipynb) · [Figures](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/tree/phi4-batch-evaluation/results/figures) | [Notebook](notebooks/analyze_results.ipynb) · [Figures](results/figures/) |
 
-The [static website](site/) provides a project overview, benchmark explorer, response comparison, results dashboard and analysis. The [local preview](site/README.md) uses the canonical dataset and saved results from both methods via `evaluation/integrate_website_results.py`. The preview displays response metadata and metrics. Public release is pending, and response text requires separate clearance. The [GitHub Pages workflow](.github/workflows/pages.yml) targets `main`.
+The [static website](site/) provides a project overview, benchmark explorer, response comparison, results dashboard and analysis. The [GitHub Pages site](https://ai-handoff-benchmark-child-safety.github.io/i2AI_Project_11/) uses the canonical dataset and saved results from both methods via `evaluation/integrate_website_results.py`. The approved snapshot displays response metadata and metrics. Reply text remains private pending individual clearance. See the [website guide](site/README.md) for local preview and export instructions.
 
 The private [Streamlit application](evaluation/app_phi.py) allows researchers to select approved cases by domain and age group, specify a research goal, run one to three cases, and view the actual tool trace and provisional summary. Raw live responses remain private. The [agentic run guide](docs/run.md) covers setup and launch, and the [teammate live-test guide](docs/teammate-live-test.md) documents private response comparison and verification with an existing checkpoint.
 
@@ -149,8 +149,7 @@ GitHub Pages cannot execute Python or host Phi inference directly. External agen
 ## 5. What's Next?
 
 - Complete independent human assessments of generated responses, reconcile judge disagreements and record outstanding dataset reviewer details and release permissions.
-- Confirm release permissions for the integrated website dataset and results.
-- Verify the local live agent demo, deploy the updated website and externally host the protected researcher-facing application.
+- Verify the local live agent demo and externally host the protected researcher-facing application.
 - Expand coverage beyond one prompt per combination, explore more models and guardrail variants, and investigate multilingual and multi-turn scenarios with appropriate expert review.
 
 Open concerns include subjective reference labels, limited synthetic coverage, same-model judging bias, differences between stated and communicated handoff decisions, and uncertainty about how benchmark behavior generalizes to real child interactions.
