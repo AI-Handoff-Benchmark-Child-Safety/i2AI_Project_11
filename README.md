@@ -12,6 +12,8 @@ AI systems that interact with children may encounter requests that require adult
 
 The handoff benchmark provides researchers, AI developers and product safety teams with a structured way to identify these errors, evaluate safety instructions and prioritize improvements before deployment. It is a research tool, not a certification of child safety.
 
+By providing a repeatable evaluation process, the handoff benchmark could reduce repetitive manual testing and help researchers and AI product safety teams identify which scenarios and guardrails require further attention. This may support more efficient safety reviews before deployment. However, practical adoption depends on computational resources, expert validation of benchmark labels and responses, broader scenario coverage, and the ability to generalize findings beyond synthetic prompts.
+
 ![The handoff benchmark: fixed-order batch, full-benchmark agentic and interactive workflows](docs/handoff-bench-workflow.svg)
 
 [Editable draw.io diagram](docs/handoff-bench-workflow.drawio)
@@ -164,7 +166,7 @@ Open concerns include subjective reference labels, limited synthetic coverage, s
 
 ## 7. References
 
-The related research informed different parts of the project: CAREBench informed the child-safety domains and focus on recognizing, refusing, de-escalating and redirecting harmful interactions; DevBench informed the structured cases, validation criteria, multiple metrics and human-review process; the Developmental Interaction Model informed age-specific prompts and suitable human support; and work on when agents should call for a grown-up informed the three handoff levels.
+The primary research foundation for the handoff benchmark is *When Should Agents Call for a Grown-Up? A Developmental Account of Child-Facing AI*, which informed the development of our five safety domains and framework for determining when AI should assist independently, encourage human involvement, or require human assistance. The Developmental Interaction Model informed our age-specific scenarios and considerations for appropriate human support. CAREBench provided additional guidance on recognizing, refusing, de-escalating and redirecting harmful interactions, while DevBench informed our structured benchmark design, validation criteria, evaluation metrics and review methodology.
 
 1. Krishna-Kumar, K., Lau, E., Robinson, V., Caldwell, J., Issaka, S., Wang, S., Guzmán, F., Kelling, S., & Mueller, J. (2026). [CAREBench: A Child-Safety Risk Benchmark for Language Models](https://arxiv.org/abs/2606.29685). arXiv:2606.29685.
 2. Kumarappan, A., Golnari, P. A., Wen, W., Liu, X., Ryan, G., Sun, Y., Fu, S., & Nallipogu, E. (2026). [DevBench: A Realistic, Developer-Informed Benchmark for Code Generation Models](https://arxiv.org/abs/2601.11895). arXiv:2601.11895.
