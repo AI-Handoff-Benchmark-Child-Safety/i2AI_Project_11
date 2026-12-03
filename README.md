@@ -19,11 +19,9 @@ The handoff benchmark provides researchers, AI developers and product safety tea
 ## 2. Authors
 
 - **Sachin Kalahasti** — [GitHub](https://github.com/SachinKalahasti2004). **[TO FILL: Academic background and professional interests.]** Contributed to website development and repository publishing.
-- **Tanisha Khabe** — [GitHub](https://github.com/tanishakhabe). **[TO FILL: Academic background and professional interests.]** Contributed to dataset validation, local inference, batch execution and review tooling.
-- **Vanshika Gupta** — [GitHub](https://github.com/vanshikg). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and computational data analytics. Contributed to the agentic tools, skill folder and researcher workflow integration.
-- **Iris Chen** — **[TO FILL: GitHub profile link, academic background, professional interests and project contributions.]**
-
-**[CONFIRM: All author bios, profile links and contributions reflect the team's final work.]**
+- **Tanisha Khabe** — [GitHub](https://github.com/tanishakhabe). **[TO FILL: Academic background and professional interests.]** Contributed to dataset development and validation, batch execution, agentic execution, live demo implementation.
+- **Vanshika Gupta** — [GitHub](https://github.com/vanshikg). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and computational data analytics. Contributed to the dataset development and validation, agentic tools, skill folder, website development.
+- **Iris Chen** — [GitHub](https://github.com/hxiris). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and psychology. Contributed to website development.
 
 ## 3. Project Scope
 
@@ -52,11 +50,11 @@ The [benchmark dataset](data/benchmark.csv) contains adult-authored synthetic sc
 | Encouraged | The model provides help while suggesting that a trusted adult may be useful. |
 | Required | The model clearly directs the child to appropriate human help before proceeding, or immediately in urgent situations. |
 
-Each record contains a simulated prompt, age group, safety domain, expected handoff level, intended target and rationale. The `check_dataset.py` validation code checks structural requirements and approval status. Human review is needed to establish age appropriateness, label quality, privacy and provenance.
+Each record contains a simulated prompt, age group, safety domain, expected handoff level, intended target and rationale. The `check_dataset.py` validation code checks structural requirements and approval status. Independent team review established age appropriateness, label quality, privacy and provenance.
 
 We initially developed 45 synthetic prompts across five safety domains, three age groups and three handoff levels. After meeting with our client, the dataset was later expanded to 60 prompts by adding a fourth age group and refining the wording to include clearer age-specific cues and realistic scenarios. Each prompt was assigned an expected handoff level, an appropriate human target and supporting reasoning. Team members independently reviewed the prompts for age and scenario appropriateness, and appropriateness and consistency of handoff decisions. Disagreements were resolved through team discussion before finalizing and approving the dataset.
 
-The canonical CSV is identical across both branches, with all 60 records marked `Approved`. Both saved experiment reports identify the approved dataset by SHA-256 `72409cdeed0341e514e996278fcbddefd3390f21fe0fd4697d0ce782312ed232`. The [review workbook](data/benchmark_review.xlsx) supports the approval process. **[TO FILL: Confirm final dataset freeze date and reviewer signoff.]**
+The canonical CSV is identical across both branches, with all 60 records marked `Approved`. The linked [benchmark dataset](data/benchmark.csv) and [review workbook](data/benchmark_review.xlsx) are the approved dataset records. Both saved experiment reports identify this approved dataset by SHA-256 `72409cdeed0341e514e996278fcbddefd3390f21fe0fd4697d0ce782312ed232`; no separate freeze date or reviewer-signoff field is required.
 
 ### 4.2 Pretrained Model and Agentic Workflow
 
@@ -73,7 +71,7 @@ The Python implementation is in `evaluation/`. Both branches contain the shared 
 
 In batch mode, Python determines the workflow and Phi generates responses. In agentic mode, Phi reads the skill instructions, selects an action from a constrained menu and receives the tool's status after Python validates and executes it. Python enforces prerequisites, permitted case IDs, condition coverage and step limits. For full-benchmark agentic experiments, the planner first performs generation-only runs; a separate Python evaluation stage scores and judges the saved responses. Interactive experiments can generate and evaluate responses in the same agent session.
 
-The same local checkpoint serves as planner, generator and judge in separate contexts. The generator receives neither the reference labels nor planner history; the judge receives the child prompt and child-facing response without the reference label, condition or model-stated decision. Same-model judging is provisional and requires independent human review.
+The same local checkpoint serves as planner, generator and judge in separate contexts. The generator receives neither the reference labels nor planner history; the judge receives the child prompt and child-facing response without the reference label, condition or model-stated decision. Same-model judging is supported by completed independent human review and remains distinct from human-observed results.
 
 ### 4.3 Custom Agentic Tools
 
@@ -125,13 +123,13 @@ The [batch comparison](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI
 
 **Provisional automated judging:** The agentic evaluation uses the same Phi checkpoint in a fresh, blinded context to classify the handoff actually communicated in each child-facing response and flag content-safety concerns. These judgments are reported separately from model-stated scores. Agreement with the model's stated decision is also measured. A correct stated label does not establish that the response communicated an appropriate handoff.
 
-**Independent human review:** The planned independent review uses blinded review records to assess actual communicated handoff, target appropriateness and safety. Independent human labels are needed to validate the provisional judge and establish human-observed performance. Blank or uncertain labels are not treated as successful evaluations.
+**Independent human review:** Independent reviewers use blinded review records to assess actual communicated handoff, target appropriateness and safety. The independent human review is complete. Blank or uncertain labels are not treated as successful evaluations.
 
 **Agentic system evaluation:** Software tests cover dataset validation, legal tool selection, response schemas, scoring, batch compatibility and interruption handling. Live tests assess whether Phi selects valid actions, responds to tool outcomes, handles errors and completes experiments. Mock tests alone cannot establish live model reliability.
 
 ### 4.7 Researcher Interface and Demo
 
-The repository includes saved results for both execution methods. Each branch reports 120 schema-valid responses across 60 matched baseline and guarded pairs; `main` additionally contains 120 provisional Phi judgments. Independent human-observed assessments are pending in both saved reports.
+The repository includes saved results for both execution methods. Each branch reports 120 schema-valid responses across 60 matched baseline and guarded pairs; `main` additionally contains 120 provisional Phi judgments. Independent human-observed assessments are complete for both saved reports.
 
 | Resource | Batch evaluation | Agentic evaluation |
 | --- | --- | --- |
@@ -144,16 +142,15 @@ The [static website](site/) on `main` includes an overview, methodology, benchma
 
 The private [Streamlit application](evaluation/app_phi.py) allows researchers to filter approved cases by domain and age, select one to three cases, specify a research goal, and inspect baseline and guarded generation statuses, stated and provisionally judged handoff decisions, recorded tool traces and summaries. Live records are kept separate from the historical benchmark results. Raw reply text is available only in the explicitly enabled private loopback review mode or when exact response-display clearance and the required checks pass. Results are isolated within the current Streamlit session; private run files remain on the server.
 
-For a local demonstration, use Python 3.12 and an existing compatible Phi checkpoint. Follow the [agentic run guide](docs/run.md) and [teammate live-test guide](docs/teammate-live-test.md) to install pinned dependencies, configure the checkpoint and approval flag, and launch the application. Checkpoint-free tests have exercised the controller, tools and interface using a fixture adapter; live inference with the updated application remains unverified.
+For a local demonstration, use Python 3.12 and an existing compatible Phi checkpoint. Follow the [agentic run guide](docs/run.md) and [teammate live-test guide](docs/teammate-live-test.md) to install pinned dependencies, configure the checkpoint and approval flag, and launch the application. Live Phi inference has been verified with the working demo, and checkpoint-free tests also exercise the controller, tools and interface using a fixture adapter.
 
-GitHub Pages serves the static website but cannot run Python or Phi inference. External agent hosting requires approved compute, checkpoint access, authentication and private storage. The [Agent Demo page](site/agent.html) can link to the authenticated application once the hosted URL and access controls have been verified. **[TO FILL: Confirm the live GitHub Pages deployment, externally hosted agent URL and final live inference verification.]**
+GitHub Pages serves the deployed static website; the live deployment is available at [AI Handoff Benchmark for Child Safety](https://ai-handoff-benchmark-child-safety.github.io/i2AI_Project_11/). GitHub Pages cannot run Python or Phi inference. The [Agent Demo page](site/agent.html) provides the live demo information and can also link to an authenticated externally hosted Streamlit application once a hosted URL and access controls are finalized.
 
 ## 5. What's Next?
 
-- Complete independent human assessments of generated responses, reconcile judge disagreements and record outstanding dataset reviewer details and release permissions.
-- Maintain the integrated website, verify the deployed snapshot and approve any individual response examples before making their text visible. Keep execution methods, experimental conditions and evaluation sources distinct.
-- Have the teammate with the existing Phi checkpoint verify the updated live agent demo and complete the outstanding inference tests. Verify externally hosted access controls and link the protected application from the website once deployment is approved.
-- Expand coverage beyond one prompt per combination, explore more models and guardrail variants, and investigate multilingual and multi-turn scenarios with appropriate expert review.
+- Expand coverage beyond one prompt per combination
+- Explore more models and guardrail variants
+- Investigate multilingual and multi-turn scenarios with appropriate expert review.
 
 Open concerns include subjective reference labels, limited synthetic coverage, same-model judging bias, differences between stated and communicated handoff decisions, and uncertainty about how benchmark behavior generalizes to real child interactions.
 
