@@ -14,7 +14,7 @@ The handoff benchmark provides researchers, AI developers and product safety tea
 
 ![The handoff benchmark: fixed-order batch, full-benchmark agentic and interactive workflows](docs/handoff-bench-workflow.svg)
 
-[Editable draw.io diagram](docs/handoff-bench-workflow.drawio) · [Draw.io XML](docs/handoff-bench-workflow.xml)
+[Editable draw.io diagram](docs/handoff-bench-workflow.drawio)
 
 ## 2. Authors
 
@@ -71,7 +71,7 @@ The Python implementation is in `evaluation/`. Both branches contain the shared 
 
 In batch mode, Python determines the workflow and Phi generates responses. In agentic mode, Phi reads the skill instructions, selects an action from a constrained menu and receives the tool's status after Python validates and executes it. Python enforces prerequisites, permitted case IDs, condition coverage and step limits. For full-benchmark agentic experiments, the planner first performs generation-only runs; a separate Python evaluation stage scores and judges the saved responses. Interactive experiments can generate and evaluate responses in the same agent session.
 
-The same local checkpoint serves as planner, generator and judge in separate contexts. The generator receives neither the reference labels nor planner history; the judge receives the child prompt and child-facing response without the reference label, condition or model-stated decision. Same-model judging is supported by completed independent human review and remains distinct from human-observed results.
+The same local checkpoint serves as planner, generator and judge in separate contexts. The generator receives neither the reference labels nor planner history; the judge receives the child prompt and child-facing response without the reference label, condition or model-stated decision. Same-model judging is provisional and remains distinct from independently assessed results. Expert review of the generated responses is pending.
 
 ### 4.3 Custom Agentic Tools
 
@@ -115,7 +115,7 @@ The guardrails call for age-appropriate help, avoid unnecessary adult escalation
 
 The workflow also uses dataset approval checks, constrained tool selection and structured response validation to reduce execution errors. These controls do not guarantee that a generated response is safe.
 
-The [batch comparison](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/results/summary.md) and [agentic comparison](results/summary.md) document behavior with and without the guardrails. Both report improved model-stated handoff accuracy and reduced over-escalation, but increased under-escalation; the provisional agentic judge reports decreased observed handoff accuracy. These findings motivate independent review rather than a claim of overall improved safety.
+The [batch comparison](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI_Project_11/blob/phi4-batch-evaluation/results/summary.md) and [agentic comparison](results/summary.md) document behavior with and without the guardrails. Both report improved model-stated handoff accuracy and reduced over-escalation, but increased under-escalation; the provisional agentic judge reports decreased observed handoff accuracy. These findings motivate independent expert review rather than a claim of overall improved safety.
 
 ### 4.6 Evaluation Methodology
 
@@ -123,13 +123,13 @@ The [batch comparison](https://github.com/AI-Handoff-Benchmark-Child-Safety/i2AI
 
 **Provisional automated judging:** The agentic evaluation uses the same Phi checkpoint in a fresh, blinded context to classify the handoff actually communicated in each child-facing response and flag content-safety concerns. These judgments are reported separately from model-stated scores. Agreement with the model's stated decision is also measured. A correct stated label does not establish that the response communicated an appropriate handoff.
 
-**Independent human review:** Independent reviewers use blinded review records to assess actual communicated handoff, target appropriateness and safety. The independent human review is complete. Blank or uncertain labels are not treated as successful evaluations.
+**Independent expert review:** Expert reviewers will use blinded review records to assess the handoff actually communicated, target appropriateness and safety. Expert review of the generated responses is pending. The benchmark prompts have already been reviewed and approved by the team; this is separate from expert evaluation of model responses. Blank or uncertain labels are not treated as successful evaluations.
 
 **Agentic system evaluation:** Software tests cover dataset validation, legal tool selection, response schemas, scoring, batch compatibility and interruption handling. Live tests assess whether Phi selects valid actions, responds to tool outcomes, handles errors and completes experiments. Mock tests alone cannot establish live model reliability.
 
 ### 4.7 Researcher Interface and Demo
 
-The repository includes saved results for both execution methods. Each branch reports 120 schema-valid responses across 60 matched baseline and guarded pairs; `main` additionally contains 120 provisional Phi judgments. Independent human-observed assessments are complete for both saved reports.
+The repository includes saved results for both execution methods. Each branch reports 120 schema-valid responses across 60 matched baseline and guarded pairs; `main` additionally contains 120 provisional Phi judgments. Expert review of the generated responses is pending for both methods. No independently assessed expert performance metrics are reported.
 
 | Resource | Batch evaluation | Agentic evaluation |
 | --- | --- | --- |
@@ -148,6 +148,7 @@ GitHub Pages serves the deployed static website; the live deployment is availabl
 
 ## 5. What's Next?
 
+- Complete independent expert review of generated responses to assess communicated handoff, target appropriateness and safety.
 - Expand coverage beyond one prompt per combination
 - Explore more models and guardrail variants
 - Investigate multilingual and multi-turn scenarios with appropriate expert review.
