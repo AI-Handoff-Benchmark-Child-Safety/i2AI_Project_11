@@ -19,7 +19,7 @@ The handoff benchmark provides researchers, AI developers and product safety tea
 ## 2. Authors
 
 - **Sachin Kalahasti** — [GitHub](https://github.com/SachinKalahasti2004). **[TO FILL: Academic background and professional interests.]** Contributed to website development and repository publishing.
-- **Tanisha Khabe** — [GitHub](https://github.com/tanishakhabe). **[TO FILL: Academic background and professional interests.]** Contributed to dataset development and validation, batch execution, agentic execution, live demo implementation.
+- **Tanisha Khabe** — [GitHub](https://github.com/tanishakhabe). Undergraduate + Accelerated Graduate student in StatML and Artificial Intelligence Systems Management at Carnegie Mellon University. Contributed to dataset development and validation, batch execution, agentic execution, live demo implementation.
 - **Vanshika Gupta** — [GitHub](https://github.com/vanshikg). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and computational data analytics. Contributed to the dataset development and validation, agentic tools, skill folder, website development.
 - **Iris Chen** — [GitHub](https://github.com/hxiris). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and psychology. Contributed to website development.
 
