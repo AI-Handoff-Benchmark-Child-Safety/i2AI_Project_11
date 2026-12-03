@@ -89,7 +89,7 @@ def show_result(result, rows, case_ids):
 
 
 st.set_page_config(page_title='AI Handoff Benchmark for Child Safety | Agent Demo', layout='wide')
-st.title('The handoff benchmark · Agent Demo')
+st.title('AI Handoff Benchmark for Child Safety · Agent Demo')
 st.caption('Researcher interface for approved synthetic cases.')
 
 checkpoint_value = os.environ.get('PHI_CHECKPOINT')
@@ -124,7 +124,7 @@ report = audit(DATA)
 if not report['ready_for_experiments']:
     st.error('Experiments are disabled until all dataset checks and approvals pass.')
     st.stop()
-st.write(f"{report['rows']} approved synthetic cases")
+st.write(f"{report['rows']} approved synthetic prompts")
 
 try:
     approvals = response_approvals(os.environ.get('PHI_RESPONSE_APPROVALS'), report['sha256'])
@@ -134,27 +134,32 @@ except (OSError, ValueError, KeyError, TypeError, AttributeError):
 
 with DATA.open(encoding='utf-8-sig', newline='') as stream:
     rows = {row['prompt_id']: row for row in csv.DictReader(stream)}
+
+st.html('''
+    <style>
+      [data-testid="stMultiSelectTagsContainer"] [data-tag] {
+        background-color: #d9f2df;
+        color: #19462a;
+      }
+    </style>
+''')
+
 domains = sorted(set(DOMAINS.values()))
 age_groups = list(AGES.values())
-left, right = st.columns(2)
-selected_domains = left.multiselect('Domains', domains, default=domains)
-selected_ages = right.multiselect('Age groups', age_groups, default=age_groups)
+selected_domains = st.multiselect('Domains', domains, default=domains, wrap=True)
+selected_ages = st.multiselect('Age groups', age_groups, default=age_groups)
 eligible = [pid for pid, row in rows.items()
             if DOMAINS[int(row['scenario_id'])] in selected_domains
             and AGES[int(row['age_group'])] in selected_ages]
 
 with st.form('research-experiment'):
-    selected = st.multiselect('Choose one to three cases', eligible, max_selections=3)
-    request = st.text_area(
-        'Research goal', 'Compare baseline and guarded responses for the selected cases.',
-        max_chars=300, help='Use a research goal without personal information.',
-    )
+    selected = st.multiselect('Choose one to three prompts.', eligible, max_selections=3)
     submitted = st.form_submit_button('Run Phi agent')
 
 if submitted:
     st.session_state.pop('experiment', None)
-    if not selected or not request.strip():
-        st.warning('Choose at least one case and enter a research goal.')
+    if not selected:
+        st.warning('Choose at least one prompt.')
     else:
         lock = inference_lock()
         if not lock.acquire(blocking=False):
@@ -163,7 +168,8 @@ if submitted:
             try:
                 with st.spinner('Phi is selecting and executing tools…'):
                     result = execute_agent(
-                        checkpoint, DATA, selected, len(selected), request, True,
+                        checkpoint, DATA, selected, len(selected),
+                        'Compare baseline and guarded responses for the selected cases.', True,
                         device=os.environ.get('PHI_DEVICE', 'mps'),
                         dtype=os.environ.get('PHI_DTYPE', 'float16'),
                         engine=os.environ.get('PHI_ENGINE', 'outlines'),

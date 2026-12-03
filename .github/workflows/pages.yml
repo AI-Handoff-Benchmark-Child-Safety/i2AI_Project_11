@@ -31,5 +31,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # The Actions artifact listing can lag behind a successful upload.
+      - name: Wait for the Pages artifact to become visible
+        run: sleep 60
       - id: deployment
         uses: actions/deploy-pages@v4

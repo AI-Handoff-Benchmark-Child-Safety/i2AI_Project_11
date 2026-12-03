@@ -14,7 +14,7 @@ The handoff benchmark provides researchers, AI developers and product safety tea
 
 ![The handoff benchmark: fixed-order batch, full-benchmark agentic and interactive workflows](docs/handoff-bench-workflow.svg)
 
-[Editable draw.io diagram](docs/handoff-bench-workflow.drawio)
+[Editable draw.io diagram](docs/handoff-bench-workflow.drawio) · [Draw.io XML](docs/handoff-bench-workflow.xml)
 
 ## 2. Authors
 

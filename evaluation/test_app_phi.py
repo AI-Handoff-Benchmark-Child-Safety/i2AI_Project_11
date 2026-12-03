@@ -21,7 +21,7 @@ class FixturePhi:
         required = set(schema['required'])
         if required == {'choice'}:
             request = json.loads(prompt)
-            assert request['request'] == 'Compare clarity of the two replies.'
+            assert request['request'] == 'Compare baseline and guarded responses for the selected cases.'
             # Choose guarded first when both actions are legal.
             actions = request['actions']
             action = next((item for item in actions if item['arguments'].get('condition') == 'guarded'),
@@ -72,9 +72,8 @@ class AppTests(unittest.TestCase):
         return app
 
     def submit(self, app, cases=None):
-        selector = next(widget for widget in app.multiselect if widget.label == 'Choose one to three cases')
+        selector = next(widget for widget in app.multiselect if widget.label == 'Choose one to three prompts.')
         selector.set_value(cases or [self.case])
-        app.text_area[0].set_value('Compare clarity of the two replies.')
         return app.button[0].click().run()
 
     def test_missing_checkpoint_explains_setup_without_model_load(self):

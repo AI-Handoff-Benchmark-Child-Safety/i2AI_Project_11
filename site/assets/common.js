@@ -28,7 +28,7 @@
   document.getElementById("site-header").outerHTML = `
     <header class="site-header"><div class="wrap">
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">
-        <i class="dot none"></i><i class="dot enc"></i><i class="dot req"></i></span>The handoff benchmark</a>
+        <i class="dot none"></i><i class="dot enc"></i><i class="dot req"></i></span>AI Handoff Benchmark for Child Safety</a>
       <nav class="site-nav" aria-label="Main navigation">
         ${links.map(([href, name]) => `<a href="${href}"${here === href ? ' aria-current="page"' : ""}>${name}</a>`).join("")}
       </nav>
