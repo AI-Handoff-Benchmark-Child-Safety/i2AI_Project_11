@@ -20,7 +20,7 @@ By providing a repeatable evaluation process, the handoff benchmark could reduce
 
 ## 2. Authors
 
-- **Sachin Kalahasti** — [GitHub](https://github.com/SachinKalahasti2004). **[TO FILL: Academic background and professional interests.]** Contributed to website development and repository publishing.
+- **Sachin Kalahasti** — [GitHub](https://github.com/SachinKalahasti2004). Graduate student at Carnegie Mellon University with a background in information systems and data analytics. Contributed to website development and repository publishing.
 - **Tanisha Khabe** — [GitHub](https://github.com/tanishakhabe). Undergraduate + Accelerated Graduate student in StatML and Artificial Intelligence Systems Management at Carnegie Mellon University. Contributed to dataset development and validation, batch execution, agentic execution, live demo implementation.
 - **Vanshika Gupta** — [GitHub](https://github.com/vanshikg). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and computational data analytics. Contributed to the dataset development and validation, agentic tools, skill folder, website development.
 - **Iris Chen** — [GitHub](https://github.com/hxiris). Graduate student in Artificial Intelligence Systems Management at Carnegie Mellon University with a background in computer science and psychology. Contributed to website development.
